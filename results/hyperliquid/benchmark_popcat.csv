@@ -1,0 +1,4 @@
+episode,detector,event_hours,best_hour,ring_best_score,ring_accounts_above_bg_p99,ring_accounts,bg_hours,bg_false_alarm
+POPCAT,volume,4,2025-11-12 15:00:00+00:00,2000034.3044499976,24,24,168,0.0
+POPCAT,net,4,2025-11-12 15:00:00+00:00,2000034.3044499997,24,24,168,0.0
+POPCAT,pair,3,2025-11-12 15:00:00+00:00,0.7030287674701956,0,24,168,0.3333333333333333
