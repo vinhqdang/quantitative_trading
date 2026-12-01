@@ -12,7 +12,7 @@
 | checksums (md5) | zip `9e58f9379156794e3e23f971908d6611`, cover letter `a98bff9f47821c2ac5826e46ea3c7014` |
 | format | Springer Nature `sn-jnl` class (`sn-basic` reference style), 59 pages, abstract 248 words |
 | declarations | funding: none; competing interests: none; author contributions: sole author (also in the manuscript and in the cover letter) |
-| manuscript number / status | to be filled in from the submission system |
+| manuscript number / status | submission ID b9a85c1c-cf76-4dd1-ad27-b26974016a81; rejected by the editor (Lilia Maliar), notified 2026-12-01; no reviewer reports attached; transfer to another Springer Nature journal offered |
 
 ## What the submitted version claims (for answering reviewers)
 
@@ -35,6 +35,17 @@
 
 - Missing page ranges in two references (McMahan 2003; Lanctot 2017) and one author's first name (Leal 2019).
 - Repository visibility and a persistent identifier (the manuscript points to the GitHub repository).
+
+## Decision (2026-12-01): rejected
+
+Editor's reasons, as stated in the decision letter:
+
+1. On real order flow the exchangeability assumption underlying the test fails for over a quarter of active accounts, and block jitter does not repair it.
+2. The policy results rest on simulations.
+3. The paper combines several loosely connected exercises without a coherent, validated contribution.
+4. Better suited to a journal in market microstructure or financial regulation.
+
+Reasons 1 and 2 are weaknesses 1 and 6 of the list above, which the paper reports itself; reason 3 is new. A transfer of the same manuscript would meet the same objections, so the next submission needs a narrower paper with one validated claim.
 
 ## After submission
 
