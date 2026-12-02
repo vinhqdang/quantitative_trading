@@ -57,3 +57,47 @@ False alarms across the exchange (`fresh_large_false_alarms.csv`): among the 604
 ### Where this leaves the paper
 
 Across four episodes the timing-coincidence test of the rejected paper fails every time and is miscalibrated on every background (4–11% of accounts at the 1% level). Two cheap, label-free screens available only on a transparent venue work on every episode that can be scored: **account age combined with size in the window**, at a false-alarm load of a few accounts a day across the whole exchange, and, for ring-to-ring transfers, **counterparty concentration** (JELLY). Funding times add supporting evidence for two episodes; a shared sender does not (round 3). The honest limits: four episodes, labels from analysts, and a false-alarm estimate from one three-day period; the next step is the false-alarm estimate over many more days (Reservoir covers a full year, CC BY 4.0) and a systematic search of the liquidation file for further funded clusters, reported as candidates.
+
+## Round 3 (2026-12-02): false alarms over a year, the alarm rule on the episodes, candidate search
+
+Scripts: `false_alarm_days.py`, `label_hits.py`, `liquidation_clusters.py`, `young_clusters.py`; results in `results/hyperliquid/` (`false_alarm_days.csv`, `label_hits.csv`, `liquidation_candidates.csv`, `liquidation_candidates_young.csv`). All three scripts were reviewed independently; the review found no error that changes the numbers below, and its points are checked or stated as limits.
+
+**Alarm rule.** In a coin-hour whose largest account traded at least 1 M USD (liquidation fills excluded), alarm if one of the two largest accounts is younger than D days (first ledger event) at the start of the hour.
+
+**False alarms over 30 random days** (seed 20261202, 18 Nov 2025 – 17 Nov 2026, the FARTCOIN days excluded; 3,877 qualifying coin-hours; ages of all 1,197 top accounts fetched, one unknown):
+
+| D | alarm coin-hours | per day | distinct (account, coin, day) per day | distinct accounts per day | coins |
+|---|---|---|---|---|---|
+| 1 day | 68 (1.8%) | 2.3 | 1.5 | 1.3 | 13 |
+| 3 days | 148 (3.8%) | 4.9 | 3.1 | 2.5 | 18 |
+| 7 days | 273 (7.0%) | 9.1 | 5.3 | 4.5 | 22 |
+| 14 days | 425 (11.0%) | 14.2 | 8.4 | 7.0 | 28 |
+
+At D = 3 days a reviewer would look at about three new accounts a day across the whole exchange. Twelve alarms involve accounts that trade before their first ledger event (negative age by up to one hour); they are counted as young, which slightly overstates the alarm load. Many alarms are on BTC and ETH, where a new large account is common and harmless; restricting the rule to smaller coins would cut the load but was not tested.
+
+**The same rule on the labelled episodes** (`label_hits.csv`; ages known for every top account in JELLY and FARTCOIN, unknown for 7 top-account slots in XPL, which can only lower the counts):
+
+| episode | D = 1 day | D = 3 days | alarm hours with a labelled account (D = 3) |
+|---|---|---|---|
+| JELLY | fires | fires | 26 Mar 12:00, the attack hour |
+| XPL | does not fire (the account is 2.5 days old) | fires | 26 Aug 04:00 and 05:00 (position building), 21:00 (the spike), 27 Aug 00:00 |
+| FARTCOIN | fires | fires | 8 Apr 20:00, 21:00, 22:00, before the liquidation at 23:00 |
+
+At D = 3 days the rule fires on all three episodes that can be scored, in FARTCOIN and XPL before the price move, at a cost of about three new accounts a day to review. With three episodes, recall is a count, not an estimate.
+
+**Systematic search of the liquidation record** (`liquidation_clusters.py`: 6.4 M liquidation fills, 28 Jul 2025 – 17 Nov 2026; account episodes of at least 250k USD; clusters of at least 3 accounts on one coin and side within 30 minutes; 1,695 clusters, 5,522 accounts with ages and 7-day ledgers from the public API). Both known episodes are found: POPCAT (28 accounts, 27 younger than 3 days, 57.7 M USD) and FARTCOIN (3 of the 4 accounts; the fourth was liquidated by the backstop 52 minutes later and falls outside the episode rule). The shared-sender rule is useless: the most common senders fund 500 to 1,300 liquidated accounts each (hub wallets, including the FARTCOIN "common funder"), and it flags 303 clusters, mostly market-wide crashes. Requiring at least 3 young accounts making up at least half of the cluster leaves 8 clusters (`liquidation_candidates_young.csv`): POPCAT, FARTCOIN and six candidates not reported as manipulation in the sources we checked:
+
+| coin | side | start (UTC) | accounts | young | liquidated (M USD) |
+|---|---|---|---|---|---|
+| ZEC | short | 2025-11-19 20:37 | 5 | 3 | 63.0 |
+| XPL | long | 2026-11-01 04:32 | 15 | 11 | 18.9 |
+| XPL | long | 2026-04-02 21:10 | 7 | 7 | 17.2 |
+| ETH | long | 2025-10-14 06:22 | 8 | 4 | 13.1 |
+| ETH | long | 2026-08-22 05:09 | 6 | 3 | 8.3 |
+| HYPE | short | 2025-11-26 17:29 | 7 | 7 | 2.1 |
+
+Recomputing ages at each account's own liquidation instead of the cluster start gives the same young counts (every one of these clusters spans less than 30 minutes). These are candidates for case study, not labels: a cluster of young accounts liquidated together can also be one trader using several new accounts without manipulating the price.
+
+### Status for a paper
+
+Four labelled episodes, a fully free and reproducible pipeline, one negative result (the coincidence test fails on every episode and is miscalibrated on every background) and one positive result (a two-line age-and-size rule fires on all three scorable episodes, mostly before the price move, at about three accounts a day across the exchange over 30 random days), plus a short list of new candidates from a systematic search. The weakest parts are the small number of labelled episodes and the reliance on press-reported labels; the case studies of the six candidates (price path, order book, whether the young accounts profited) are the natural next step and would also add labels if any is clearly manipulative.
