@@ -4,9 +4,12 @@ Inputs (written by extract_events.py and fetch_popcat_ring.py into DATADIR):
   jelly_fills.parquet, xpl_fills.parquet, popcat_ring_fills.parquet, popcat_background_fills.parquet.
 
 Labels are taken from outside the data:
-  JELLY  three accounts named by Arkham (prefixes 0xde95/0xde96, 0x20e8, 0x67fe);
+  JELLY  three accounts named by Arkham (reported as 0xde9…, 0x20e…, 0x67f…; matched to the only accounts in the data
+         with those prefixes and the reported position sizes);
   XPL    the account 0xb9c0 named by Lookonchain (the other three of the "four wallets" are unnamed);
-  POPCAT the 26 accounts funded within minutes of each other and liquidated together (fetch_popcat_ring.py).
+  POPCAT the 26 accounts funded within minutes of each other and liquidated together (fetch_popcat_ring.py);
+  FARTCOIN the four accounts whose liquidated longs add up to the 145.24 M tokens reported by PeckShield
+         (8 Apr 2026; Reservoir fills of 7-10 Apr, so event and background hours come from the same days).
 
 Windows of one hour, 300 bins of 12 seconds. Forced fills (liquidations, delisting settlement) are dropped.
 Detectors, each a score per account and window (higher = more suspicious):
@@ -34,7 +37,11 @@ from marketsim.coordination import coincidence_scan  # noqa: E402
 
 BIN_S, T = 12, 300
 DETECTORS = ["coinc", "volume", "net", "pair"]
-LABELS = {"JELLY": ("0xde95", "0xde96", "0x20e8", "0x67fe"), "XPL": ("0xb9c0",)}
+LABELS = {"JELLY": ("0xde9593fe5cdc5cb0917f5d5618a111f1174f5c91", "0x20e8fd36dcdef8dfbb983b0bc06c658105b9a808",
+                    "0x67fe6f372c2bd7ce0aa660144568f80a7cd85ca2"),
+          "XPL": ("0xb9c0283968744b80aef904455bb3dfc7ffd6801e",),
+          "FARTCOIN": ("0x2b85bb51d3045a065b8eba087bbb3f1f75d2d000", "0x511c495c0fbb033793b1c92f6df7402fed76d1e3",
+                       "0xc6cda4ed388719a2d7c119d702ae2ef97c40c406", "0x71c97d60d9301b2b98b9a788b0ea4dd8d33bd7c7")}
 
 
 def unify(name, d):
@@ -50,7 +57,7 @@ def unify(name, d):
         liq = d["liquidation"].notna() if "liquidation" in d else d.dir.str.contains("Liquidat", na=False)
         f = pd.DataFrame(dict(t=pd.to_datetime(d.time, unit="ms", utc=True), user=d.user, buy=d.side == "B",
                               taker=d.crossed.astype(bool), usd=d.px.astype(float) * d.sz.astype(float), liq=liq))
-    elif name == "POPCAT_BG":
+    elif name in ("POPCAT_BG", "FARTCOIN"):
         f = pd.DataFrame(dict(t=pd.to_datetime(d.timestamp, utc=True), user=d.address, buy=d.side == "buy",
                               taker=d.crossed.astype(bool), usd=d["price"].astype(float) * d["size"].astype(float),
                               liq=d.is_liquidation.astype(bool)))
@@ -155,7 +162,8 @@ def popcat(ring, bg_f):
 def main(d, out):
     out.mkdir(parents=True, exist_ok=True)
     tabs, cals = [], []
-    for name, file in [("JELLY", "jelly_fills.parquet"), ("XPL", "xpl_fills.parquet")]:
+    for name, file in [("JELLY", "jelly_fills.parquet"), ("XPL", "xpl_fills.parquet"),
+                       ("FARTCOIN", "fartcoin_fills.parquet")]:
         f = unify(name, pd.read_parquet(d / file))
         sc = per_window(f)
         sc.to_parquet(out / f"scores_{name.lower()}.parquet")

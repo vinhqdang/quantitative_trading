@@ -32,18 +32,20 @@ def con():
 def jelly(out):
     files = [TRADES + "batch_upto_20250325_3.lz4_1765105282.parquet",
              TRADES + "batch_upto_20250326_9.lz4_1765105407.parquet"]
-    d = con().sql(f"SELECT DISTINCT * FROM read_parquet({files}) WHERE coin='JELLY'").df()
+    # the two files overlap; de-duplicate on the record itself, not on the source-file column
+    d = con().sql(f"""SELECT DISTINCT coin, side, time, px, sz, hash, trade_dir_override, side_info
+                      FROM read_parquet({files}) WHERE coin='JELLY'""").df()
     rows = []
-    for _, r in d.iterrows():
+    for trade, r in d.iterrows():
         for k, s in enumerate(json.loads(r.side_info)):
             # side_info is [buyer, seller]; `side` is the aggressor's side (B: the buyer took liquidity).
             # Checked by position continuity: start_pos + signed size matches the next start_pos.
             buy = k == 0
             taker = buy == (r.side == "B")
-            rows.append(dict(t=pd.Timestamp(r.time), user=s["user"], px=r.px, sz=r.sz,
+            rows.append(dict(trade=trade, t=pd.Timestamp(r.time), user=s["user"], px=r.px, sz=r.sz,
                              buy=buy, taker=taker, start_pos=float(s["start_pos"]), oid=s["oid"],
                              hash=r.hash, dir=r.trade_dir_override,
-                             liq=r.trade_dir_override not in ("Na", None)))
+                             liq=isinstance(r.trade_dir_override, str) and r.trade_dir_override != "Na"))
     f = pd.DataFrame(rows)
     f.to_parquet(out / "jelly_fills.parquet")
     return f
