@@ -1,0 +1,5 @@
+episode,detector,event_hours,best_rank,accounts_in_that_hour,best_hour,median_rank,top5_hours,bg_hours,bg_false_alarm
+XPL Apr,coinc,10,67,89,2026-04-01 15:00:00+00:00,125.5,0,205,1.0
+XPL Apr,volume,11,1,233,2026-04-01 14:00:00+00:00,1.0,8,205,0.00975609756097561
+XPL Apr,net,11,1,233,2026-04-01 14:00:00+00:00,1.0,10,205,0.00975609756097561
+XPL Apr,pair,10,26,206,2026-04-02 17:00:00+00:00,80.0,0,205,0.7609756097560976

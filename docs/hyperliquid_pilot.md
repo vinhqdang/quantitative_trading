@@ -125,7 +125,7 @@ Three method points came out of the review of this step:
 
 Net cash out is withdrawals and transfers out minus deposits and transfers in over the 30 days before T; positive means the ring took out more than it put in.
 
-**XPL long, 2 April 2026: a new, clear candidate.** Seven accounts, each 0.1 to 1.5 days old, each received one USDC deposit through `0x6b9e77…`, Circle's CoreDepositWallet (230k to 300k USD each, 1.85 M in all; see Round 6). They bought 15.1 M USD of XPL, almost entirely as taker, mostly between 17:04 and 19:14 UTC; in the hour from 17:10 they made 39% of all taker flow in XPL, and over the 12 hours before the liquidation 25% of all taker buying. The price rose 39% over those 12 hours (peak +48%). Between 20:35 and 20:40, all seven accounts withdrew a total of 4.4 M USD, about 35 minutes before the positions were liquidated together within 6 seconds (21:10:52–58). The liquidation was closed mostly by auto-deleveraging against profitable shorts (94%), the accounts ended with −0.61 M of equity, and six hours later the price was only 5% above where the run-up started. The ring took out 2.78 M USD more than it put in. This is the pattern of a pump with leveraged taker longs, withdrawal of the unrealised gain, and positions left to be liquidated, with the loss falling on deleveraged shorts and the system. It is not reported as manipulation in the sources we checked, so it is a data-identified candidate, not a press label.
+**XPL long, 2 April 2026: a clear candidate (press-reported; see Round 7).** Seven accounts, each 0.1 to 1.5 days old, each received one USDC deposit through `0x6b9e77…`, Circle's CoreDepositWallet (230k to 300k USD each, 1.85 M in all; see Round 6). They bought 15.1 M USD of XPL, almost entirely as taker, mostly between 17:04 and 19:14 UTC; in the hour from 17:10 they made 39% of all taker flow in XPL, and over the 12 hours before the liquidation 25% of all taker buying. The price rose 39% over those 12 hours (peak +48%). Between 20:35 and 20:40, all seven accounts withdrew a total of 4.4 M USD, about 35 minutes before the positions were liquidated together within 6 seconds (21:10:52–58). The liquidation was closed mostly by auto-deleveraging against profitable shorts (94%), the accounts ended with −0.61 M of equity, and six hours later the price was only 5% above where the run-up started. The ring took out 2.78 M USD more than it put in. This is the pattern of a pump with leveraged taker longs, withdrawal of the unrealised gain, and positions left to be liquidated, with the loss falling on deleveraged shorts and the system. It is not reported as manipulation in the sources we checked, so it is a data-identified candidate, not a press label.
 
 **XPL long, 1 November 2026: coordinated, but no extraction.** Thirteen of fifteen accounts deposited through the same route as the April ring (Circle's CoreDepositWallet, see Round 6), which links nothing. They built 22.5 M USD of longs from 28 to 31 October (up to 48% of hourly taker flow, 57% of net taker buying over the last 12 hours), and 11 accounts added to their longs within the same 120 seconds, four minutes before the liquidation. But the price fell (coin −10.6% in the 4-hour bar against BTC +0.2%), the ring lost 0.69 M USD, only 0.26 M was taken out in the last six hours, the ring put in 1.58 M more than it took out, and there was no bad debt. It looks like one operator's coordinated long that failed, possibly a squeeze attempt; it is not evidence of a successful manipulation. The shared sender `0x6b9e77…` seemed to link it to the April ring and to FARTCOIN; Round 6 shows it is the standard USDC deposit route, so there is no link.
 
@@ -181,7 +181,7 @@ Outside the two calibration episodes, the screen flags one cluster in 11.9 month
 
 **The new flag is weak evidence.**
 
-FARTCOIN Aug-22 has eight accounts of 1 to 11 days (one older account), six of them funded by `0x6b9e77…`, and none shared with the earlier rings. From 18 to 10 minutes before the liquidation, six accounts sent a total of 3.79 M USD from their spot balances to the system address `0x2000…0000`, which is probably the bridge to HyperEVM.
+FARTCOIN Aug-22 has eight accounts of 1 to 11 days (one older account), six of them funded by `0x6b9e77…`, and none shared with the earlier rings. From 10.3 to 0.6 minutes before the liquidation (sends at 10.25, 6.14, 5.00, 1.75, 1.30 and 0.64 minutes before T), six accounts sent a total of 3.79 M USD from their spot balances to the system address `0x2000…0000`, which is probably the bridge to HyperEVM.
 
 Against reading it as manipulation:
 
@@ -247,3 +247,30 @@ It records each account's channel (`ring_account_channels.csv`; deposits of the 
 - 4.4 M USD withdrawn by all seven within five minutes, 35 minutes before a liquidation that went 94% to auto-deleveraging and left 0.6 M of bad debt.
 
 The case for coordination now rests on timing, size and behaviour, not on a shared funder. Tracing who deposited would mean following each CCTP transfer back to its source chain. That is possible with public RPC data but was not done.
+
+## Round 7 (2026-12-03): press check of the liquidation-search candidates, XPL Apr-02 scored, robustness
+
+**XPL Apr-02 was reported.** Arkham posted on 3 April 2026 that seven coordinated accounts deposited 1.85 M USD,
+pushed XPL up with leveraged longs, withdrew 4.63 M USD and gained about 2.78 M USD, leaving about 0.6 M USD of
+losses to the HLP vault (CoinRemark, 3 Apr 2026, 04:12 UTC; CoinEdition via KuCoin, 3 Apr 2026). The data match:
+seven accounts, 1.85 M deposited, 4.40 M withdrawn in [T-2h, T), net cash extracted 2.78 M, bad debt 0.61 M. The
+earlier statement that the episode was "not reported" is wrong: the liquidation search recovered a press-reported
+episode independently. It is now a fifth labelled episode and the fourth one that can be scored by the
+account-level screens (Reservoir covers it).
+
+**XPL Nov-01 was reported, without an allegation.** ChainCatcher (1 and 2 Nov 2026, citing on-chain posts by Naeven_
+and by Quote Markets) reports 16 linked wallets, 12 of which withdrew about 2.0 M USD of margin before the drop,
+and a loss of about 0.56 M USD to the HLP vault; the second article says the investigation found no direct evidence
+that the wallets caused the crash. Our Stage 2 does not flag the cluster (run-up 7%).
+
+**Account-level screens on XPL Apr-02** (`xpl_apr_benchmark.py`, XPL fills 26 Mar - 3 Apr 2026, 216 hours):
+volume and net rank a labelled account first (median rank 1; false alarm 1.0% of 205 background hours); coinc
+best rank 67 (background p <= 0.01 share 7.7%); pair best rank 26; counterparty concentration 13-22% (no trading
+inside the ring). Age and size: six of the seven accounts traded >= 10k USD in 09:00-21:00 UTC on 2 April and rank 1-6 among the 10 accounts younger than a day. The alarm rule fires at every D in 5 of the 10 qualifying XPL coin-hours of 26 Mar - 3 Apr, all on ring accounts (4 of 7), first at 14:00 UTC on 1 April, about 31 hours before the liquidation. Episode-level recall at D = 3 is therefore 4 of 4 (one-sided 95% Clopper-Pearson lower bound 0.47).
+
+**Robustness** (`robustness.py`): alarm-rule load at 1 M and D = 3 is 4.9 coin-hours a day (day bootstrap 95%
+interval 3.4-6.8), 2.5 distinct young accounts a day; the size-only baseline (qualifying coin-hours) is 129 a day
+(118-140). Thresholds of 0.5/2/5 M give 5.7/3.7/2.0 alarms a day at D = 3. Stage 2 grid (share 0.10-0.30,
+run-up 0.10-0.30, reversal 0.3-0.7): XPL Apr-02 is flagged in 60 of 60 cells, FARTCOIN Apr-08 in 45, FARTCOIN
+Aug-22 in 30; nothing else is ever flagged.
+

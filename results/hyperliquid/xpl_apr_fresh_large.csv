@@ -1,0 +1,6 @@
+episode,max_age_days,accounts_in_window,young_accounts,labelled,labelled_found,label_ranks
+XPL Apr,1,426,10,7,6,1 2 3 4 5 6
+XPL Apr,3,426,16,7,6,1 2 3 4 5 7
+XPL Apr,7,426,17,7,6,1 2 3 4 5 7
+XPL Apr,14,426,26,7,6,1 2 3 5 6 8
+XPL Apr,30,426,35,7,6,1 2 3 5 6 9
