@@ -11,7 +11,7 @@
 \usepackage[hidelinks]{hyperref}
 \usepackage{xurl}
 
-\journal{International Review of Financial Analysis}
+\ifdefined\jfm\journal{Journal of Futures Markets}\else\journal{International Review of Financial Analysis}\fi
 
 \sloppy
 \setlength{\tabcolsep}{3pt}
@@ -37,6 +37,7 @@
 Perpetual-futures exchanges close under-margined accounts by forced sale, and a thin market can let an account gain from the closures it causes. Press and analyst reports allege five such episodes on Hyperliquid, four of which can be scored. We ask which label-free screens rank these accounts and what alarm load they impose. A timing-coincidence test ranks no labelled account in the top five of an event hour and rejects 4--11\% of background accounts at the 1\% level. A rule that alarms when one of the two largest accounts in a coin-hour is younger than $D$ days, in coin-hours whose largest account traded at least 1 million USD, fires on all four episodes at $D=3$, with a one-sided 95\% lower bound on recall of 0.47. It raises about five coin-hour alarms a day, against 129 for size alone. A two-stage ring screen recovers three press-alleged episodes and flags its two calibration cases and one further cluster. For the XPL episode of April 2026, net cash out of 2.8 million USD and bad debt of 0.6 million USD match press reports. The screens are tuned on the labelled cases, so they are candidates for testing rather than validated detectors.
 \end{abstract}
 
+\ifdefined\jfm\else
 \begin{highlights}
 \item Timing-coincidence tests miss labelled accounts, flag background accounts
 \item Account age and size fire on all four scorable episodes at three days
@@ -44,6 +45,7 @@ Perpetual-futures exchanges close under-margined accounts by forced sale, and a 
 \item A ring-level screen flags its calibration cases and one further cluster
 \item Public data pitfalls: truncated histories, look-ahead prices, deposit contracts
 \end{highlights}
+\fi
 
 \begin{keyword}
 Liquidation \sep Market manipulation \sep Perpetual futures \sep Decentralised exchanges \sep Surveillance \sep Hyperliquid \\
@@ -51,6 +53,11 @@ JEL: G14 \sep G18 \sep G23 \sep K22
 \end{keyword}
 
 \end{frontmatter}
+
+\ifdefined\jfm
+\section*{Plain language summary}
+Some traders on perpetual-futures exchanges are accused of pushing a price so that other traders are closed out by force, and of profiting from the result. We test simple screens that use only public account data to find such accounts, using five cases alleged in press reports. A test of whether accounts trade at the same moments fails and flags many ordinary accounts. A rule that looks for very new accounts among the largest traders in a market hour finds all four of the cases that can be scored, and raises about five alarms a day across the exchange. The screens were tuned on these few cases, so they are leads for further testing, not proven detectors.
+\fi
 
 \input{sections/01_intro}
 \input{sections/02_literature}
