@@ -4,9 +4,18 @@ Input: liq_clusters.parquet, liq_cluster_accounts.parquet and cluster_ledger_cac
 liquidation_clusters.py). The HLP liquidator sub-vault 0x2e3d94f0562703b25c83308a05046ddaf9a8dd14 is removed from every
 cluster first; clusters with fewer than 3 remaining accounts are dropped.
 
+Deposit channels (never funders)
+  CoreDepositWallet 0x6b9e773128f453f5c2c60935ee2de2cbc5390a24 (Circle USDC deposit route into HyperCore), the Relay
+  cross-chain solver 0xf70da97812cb96acdf810712aa562db8dfa3dbef, 0x2222...2222, system/bridge addresses 0x2000...00xx,
+  and every hub (sender of >= 50 distinct accounts in liq_cluster_accounts). Inbound transfers from these count as
+  deposits: each account gets deposit_channel (the channel label, 'bridge deposit', or 'none'; written to
+  ring_account_channels.csv). top_funder, the funder gate and the base rate use only the other senders; top_channel and
+  top_channel_share are kept for information. ring_deposits_detail.csv lists inbound deposit times of the detail rings.
+
 Stage 1 (all clusters, cached data only, no downloads)
   young_share, n_young     young = first ledger event less than 3 days before T (liq_cluster_accounts).
-  top_funder               inbound counterparty (7 days before T, liq_cluster_accounts) funding the most ring accounts.
+  top_funder               inbound non-channel counterparty (7 days before T, liq_cluster_accounts) funding the most ring
+                           accounts.
   top_funder_ring_share    share of ring accounts it funds.
   top_funder_coin_base_rate  share of DISTINCT accounts it funds among all DISTINCT accounts of OTHER clusters of the same
                            coin (an address in several clusters counts once).
@@ -70,6 +79,12 @@ DUST_USD = 1000.0
 WITHDRAW_KIND = "withdraw"
 TRANSFER_OUT = {"send", "spotTransfer", "internalTransfer", "subAccountTransfer"}
 FLAG_MARKET_COVERAGE = pd.Timestamp("2025-11-19", tz="UTC")
+CORE_DEPOSIT_WALLET = "0x6b9e773128f453f5c2c60935ee2de2cbc5390a24"  # Circle CoreDepositWallet (USDC deposit route)
+RELAY_SOLVER = "0xf70da97812cb96acdf810712aa562db8dfa3dbef"  # Relay cross-chain solver
+FIXED_CHANNELS = {CORE_DEPOSIT_WALLET, RELAY_SOLVER, "0x" + "2" * 40}
+SYSTEM_PREFIX = "0x" + "20" + "0" * 36  # system/bridge addresses 0x2000...00xx
+HUB_MIN_ACCOUNTS = 50  # a sender funding at least this many distinct accounts is a deposit channel (hub)
+DEPOSIT_DETAIL_IDS = ["FARTCOIN_Long_1787421790189", "XPL_Long_1775164252311"]
 VERSION = "2"  # bump when a Stage 2 definition or threshold changes; saved rows with another version are recomputed
 REFERENCE_IDS = {
     "FARTCOIN_Long_20260408_2300": "reference FARTCOIN",
@@ -137,16 +152,64 @@ def covers(path, lo, hi):
     return False
 
 
+def is_system(a):
+    return len(a) == 42 and a[:40] == SYSTEM_PREFIX
+
+
+def channel_label(sender, channels):
+    """'bridge deposit' for system addresses, the address itself for a deposit channel or hub, else None."""
+    if is_system(sender):
+        return "bridge deposit"
+    if sender in channels:
+        return sender
+    return None
+
+
+def account_deposits(ledger_rows, addr, T, channels):
+    """Inbound deposits of one account in [T-7d, T): time, kind, sender, channel label, USD."""
+    out = []
+    for r in ledger_rows:
+        t = int(r["time"])
+        if not (T - 7 * DAY <= t < T):
+            continue
+        dl = r.get("delta") or {}
+        kind = dl.get("type")
+        user = str(dl.get("user") or "").lower()
+        dest = str(dl.get("destination") or "").lower()
+        if kind == "deposit":
+            sender, ch = "", "bridge deposit"
+        elif kind in TRANSFER_OUT and dest == addr and user != addr:
+            sender = user
+            ch = channel_label(user, channels) or "other"
+        else:
+            continue
+        out.append(dict(time_utc=cs.iso(t), kind=kind, sender=sender, channel=ch, usd=amount(dl)))
+    return out
+
+
 def stage1(d):
     cl = pd.read_parquet(d / "liq_clusters.parquet")
     acc = pd.read_parquet(d / "liq_cluster_accounts.parquet")
     acc["address"] = acc.address.str.lower()
+    # deposit channels: fixed Circle/Relay/system addresses and hubs (senders funding >= HUB_MIN_ACCOUNTS accounts)
+    sender_accts = {}
+    for addr, lst in zip(acc.address, acc.inbound_counterparties.fillna("[]")):
+        for s in set(json.loads(lst)):
+            sender_accts.setdefault(s.lower(), set()).add(addr)
+    hubs = {s for s, a in sender_accts.items() if len(a) >= HUB_MIN_ACCOUNTS}
+    channels = FIXED_CHANNELS | hubs
+    cs.log(f"deposit channels: {len(FIXED_CHANNELS)} fixed, {len(hubs)} hubs (>= {HUB_MIN_ACCOUNTS} accounts)")
     acc = acc[acc.address != HLP].copy()
-    # distinct accounts per inbound funder over all clusters (for the base rate and the global count)
+    acc["deposit_channel"] = [
+        ";".join(sorted({channel_label(s.lower(), channels) for s in json.loads(lst)} - {None})) or "none"
+        for lst in acc.inbound_counterparties.fillna("[]")]
+    # funders: senders that are neither system addresses nor deposit channels; distinct accounts per funder
     funder_accts = {}
     for addr, lst in zip(acc.address, acc.inbound_counterparties.fillna("[]")):
         for s in set(json.loads(lst)):
-            funder_accts.setdefault(s.lower(), set()).add(addr)
+            s = s.lower()
+            if not is_system(s) and s not in channels:
+                funder_accts.setdefault(s, set()).add(addr)
     counts = acc.groupby("cluster_id").size()
     keep = counts[counts >= MIN_ACCOUNTS].index
     acc = acc[acc.cluster_id.isin(keep)].copy()
@@ -158,11 +221,17 @@ def stage1(d):
 
     # funder structure: cluster -> funder -> number of its accounts funded
     cnt = {}
+    chan = {}
     n_acc = acc.groupby("cluster_id").size().to_dict()
     for cid, lst in zip(acc.cluster_id, acc.inbound_counterparties.fillna("[]")):
-        for s in set(json.loads(lst)):
-            cnt.setdefault(cid, {}).setdefault(s.lower(), 0)
-            cnt[cid][s.lower()] += 1
+        senders = {s.lower() for s in json.loads(lst)}
+        for lab in {channel_label(s, channels) for s in senders} - {None}:
+            chan.setdefault(cid, {}).setdefault(lab, 0)
+            chan[cid][lab] += 1
+        for s in senders:
+            if not is_system(s) and s not in channels:
+                cnt.setdefault(cid, {}).setdefault(s, 0)
+                cnt[cid][s] += 1
     coin_of = cl.set_index("cluster_id").coin.to_dict()
     by_coin = {}
     for cid in cl.cluster_id:
@@ -192,6 +261,12 @@ def stage1(d):
             Ox = set().union(*[ring_map.get(oc, set()) for oc in others if oc not in other_rings])
             base = len(O & F) / len(O) if O else np.nan
             excl = len(Ox & F) / len(Ox) if Ox else np.nan
+        ch_counts = chan.get(cid, {})
+        if ch_counts:
+            top_ch, top_ch_n = max(ch_counts.items(), key=lambda kv: (kv[1], kv[0]))
+            top_ch_share = top_ch_n / n
+        else:
+            top_ch, top_ch_share = None, np.nan
         glob = len(funder_accts.get(top, set())) if top is not None else 0
         # funder links across all coins (other clusters where the funder funds >= 50% of accounts)
         links = []
@@ -225,13 +300,14 @@ def stage1(d):
             young_share=n_young / n, liq_usd=float(ring.ep_liq_usd.sum()),
             top_funder=top, top_funder_n=top_n, top_funder_ring_share=(top_n / n) if n else np.nan,
             top_funder_coin_base_rate=base, base_rate_excl_rings=excl, top_funder_global_accounts=glob,
+            top_channel=top_ch, top_channel_share=top_ch_share,
             funder_other_rings=json.dumps(other_rings), funder_links_all_coins=json.dumps(links),
             ledger_covered_share=covered / n, share_out_2h=share_out, total_out_2h_usd=out_total,
             out_2h_withdraw_usd=out_wd, out_2h_to_bridge_usd=out_bridge,
             gate_funder=gate_a, gate_young=gate_b, gate_outflow=gate_c,
             gate=gate_a or gate_b or gate_c,
         ))
-    return pd.DataFrame(rows), ring_map
+    return pd.DataFrame(rows), ring_map, acc[["cluster_id", "address", "deposit_channel"]], channels
 
 
 def window_days(T):
@@ -322,7 +398,7 @@ def stage2(d, s1, ring_map):
     con.sql("INSTALL httpfs; LOAD httpfs;")
     res = {}
     (d / "ring_stage2").mkdir(exist_ok=True)
-    for r in s1[applies].itertuples(index=False):
+    for r in s1[cov].itertuples(index=False):  # saved rows are kept for clusters that lost their gate
         p = row_path(d, r.cluster_id)
         if p.exists():
             saved = load_row(p)
@@ -331,6 +407,8 @@ def stage2(d, s1, ring_map):
                 cs.log(f"stage2 {r.cluster_id}: reused saved row (version {VERSION})")
                 continue
             cs.log(f"stage2 {r.cluster_id}: saved version {saved.get('version')} != {VERSION}, recomputing")
+        if not r.gate:  # not gated now: only saved rows are used
+            continue
         try:
             row = stage2_row(con, d, r.T_ms, r.coin, r.side, ring_map[r.cluster_id])
             row["version"] = VERSION
@@ -344,8 +422,8 @@ def stage2(d, s1, ring_map):
     ext = pd.DataFrame.from_dict(res, orient="index")
     s1 = s1.merge(ext, left_on="cluster_id", right_index=True, how="left")
     s1["stage2_applies"] = applies
-    s1["stage2_status"] = s1.stage2_status.where(applies, np.where(s1.gate, "pre_coverage", "not_gated"))
-    s1["flag_market"] = s1.flag_market.where(applies)
+    s1["stage2_status"] = s1.stage2_status.fillna(pd.Series(np.where(s1.gate, "pre_coverage", "not_gated"),
+                                                           index=s1.index))
     s1["final_flag"] = applies & s1.flag_market.fillna(False).astype(bool)
     return s1
 
@@ -364,7 +442,7 @@ def report(s1):
     flagged = s1[s1.final_flag]
     cols = ["cluster_id", "reference", "T_utc", "n_accounts", "ring_share_max_hour", "ring_share_12h_pooled",
             "run_up", "run_up_5m", "run_up_15m", "reversal", "liq_adl_share", "ret_T6h_signed",
-            "top_funder_global_accounts", "out_2h_to_bridge_usd"]
+            "top_funder_global_accounts", "top_channel", "top_channel_share", "out_2h_to_bridge_usd"]
     print(f"\nFLAGGED (final flag): {len(flagged)}")
     print(flagged[cols].round(3).to_string(index=False))
 
@@ -389,15 +467,72 @@ def report(s1):
           f"other clusters {len(other) / months:.2f}")
 
 
+def compare_previous(out, s1):
+    """Gate and flag changes against the ring_screen_clusters.csv of the previous run in OUTDIR."""
+    p = out / "ring_screen_clusters.csv"
+    if not p.exists():
+        return
+    prev = pd.read_csv(p, usecols=["cluster_id", "gate", "gate_funder", "gate_outflow", "final_flag"])
+    prev = prev.rename(columns={c: c + "_prev" for c in prev.columns if c != "cluster_id"})
+    m = s1[["cluster_id", "coin", "T_utc", "gate", "gate_funder", "gate_outflow", "final_flag"]].merge(
+        prev, on="cluster_id", how="left")
+    gained = m[m.gate.astype(bool) & ~m.gate_prev.astype(bool)]
+    lost = m[~m.gate.astype(bool) & m.gate_prev.astype(bool)]
+    print(f"\nGATE CHANGES vs previous run: gate {int(m.gate_prev.astype(bool).sum())} -> {int(m.gate.sum())}; "
+          f"gate_funder {int(m.gate_funder_prev.astype(bool).sum())} -> {int(m.gate_funder.sum())}; "
+          f"gate_outflow {int(m.gate_outflow_prev.astype(bool).sum())} -> {int(m.gate_outflow.sum())}")
+    print(f"gained gate ({len(gained)}):")
+    print(gained[["cluster_id", "gate_funder", "gate_outflow"]].to_string(index=False) if len(gained) else "  none")
+    print(f"lost gate ({len(lost)}):")
+    print(lost[["cluster_id", "gate_funder_prev", "gate_outflow_prev"]].to_string(index=False) if len(lost) else "  none")
+    chg = m[m.final_flag.astype(bool) != m.final_flag_prev.astype(bool)]
+    print(f"final flag changes: {len(chg)}")
+    if len(chg):
+        print(chg[["cluster_id", "final_flag_prev", "final_flag"]].to_string(index=False))
+
+
+def deposit_detail(d, out, s1, ring_map, acc_ch, channels):
+    """Per-account deposit channel and inbound deposit times in [T-7d, T) for the detail clusters."""
+    rows = []
+    for cid in DEPOSIT_DETAIL_IDS:
+        r = s1[s1.cluster_id == cid]
+        if r.empty:
+            continue
+        T = int(r.iloc[0].T_ms)
+        ch_map = acc_ch[acc_ch.cluster_id == cid].set_index("address").deposit_channel.to_dict()
+        for addr in sorted(ring_map.get(cid, [])):
+            cache = covers(d / "cluster_ledger_cache" / f"{addr}.json", T - 7 * DAY, T)
+            base = dict(cluster_id=cid, address=addr, deposit_channel=ch_map.get(addr))
+            if not cache:
+                rows.append(dict(base, time_utc=None, kind="not covered", sender="", channel="", usd=np.nan))
+                continue
+            events = account_deposits(cache["rows"], addr, T, channels)
+            if not events:
+                rows.append(dict(base, time_utc=None, kind="no inbound in [T-7d,T)", sender="", channel="", usd=np.nan))
+            rows += [dict(base, **e) for e in events]
+    det = pd.DataFrame(rows)
+    det.to_csv(out / "ring_deposits_detail.csv", index=False)
+    for cid, g in det.groupby("cluster_id"):
+        print(f"\n{cid}: per-account deposit channel and inbound deposits in [T-7d, T)")
+        for addr, ga in g.groupby("address"):
+            ev = ga[ga.time_utc.notna()]
+            chans = ",".join(sorted(set(ev.channel.dropna()))) or "none"
+            print(f"  {addr} channel={ga.deposit_channel.iloc[0]} deposits={len(ev)} usd={ev.usd.sum():,.0f} "
+                  f"first={ev.time_utc.min()} last={ev.time_utc.max()} channels={chans}")
+
+
 def main(d, out):
     cs.LOG_PATH = d / "ring_screen.log"
     cs.log(f"ring_screen start: DATADIR={d} OUTDIR={out} VERSION={VERSION}")
-    s1, ring_map = stage1(d)
+    s1, ring_map, acc_ch, channels = stage1(d)
+    acc_ch.to_csv(out / "ring_account_channels.csv", index=False)
     s1["ref_key"] = [clusters_id(c, sd, t) for c, sd, t in zip(s1.coin, s1.side, s1.T_ms)]
     s1["reference"] = s1.ref_key.map(REFERENCE_IDS)
     cs.log(f"stage 1 done: {len(s1)} clusters, gated {int(s1.gate.sum())}")
     s1 = stage2(d, s1, ring_map)
+    compare_previous(out, s1)
     s1.to_csv(out / "ring_screen_clusters.csv", index=False)
+    deposit_detail(d, out, s1, ring_map, acc_ch, channels)
     cs.log(f"ring_screen written: {len(s1)} clusters, final flags {int(s1.final_flag.sum())}")
     print(s1[["gate_funder", "gate_young", "gate_outflow", "gate"]].sum().to_string())
     report(s1)
