@@ -1,4 +1,4 @@
-\begin{thebibliography}{55}
+\begin{thebibliography}{62}
 \expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
 \providecommand{\url}[1]{\texttt{#1}}
 \providecommand{\href}[2]{#2}
@@ -42,6 +42,15 @@
   \bibinfo{pages}{23--43}.
 \newblock \DOIprefix\doi{10.1002/fut.22050}.
 %Type = Article
+\bibitem[{Alexander and Heck(2020)}]{alexander2020price}
+\bibinfo{author}{Alexander, C.}, \bibinfo{author}{Heck, D.F.},
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Price discovery in {Bitcoin}: The impact of
+  unregulated markets}.
+\newblock \bibinfo{journal}{Journal of Financial Stability}
+  \bibinfo{volume}{50}, \bibinfo{pages}{100776}.
+\newblock \DOIprefix\doi{10.1016/j.jfs.2020.100776}.
+%Type = Article
 \bibitem[{Allen and Gale(1992)}]{allen1992stock}
 \bibinfo{author}{Allen, F.}, \bibinfo{author}{Gale, D.}, \bibinfo{year}{1992}.
 \newblock \bibinfo{title}{{Stock-Price Manipulation}}.
@@ -55,6 +64,14 @@
 \newblock \bibinfo{journal}{Management Science} \bibinfo{volume}{70},
   \bibinfo{pages}{8875--8921}.
 \newblock \DOIprefix\doi{10.1287/mnsc.2021.01448}.
+%Type = Article
+\bibitem[{Ardia and Bluteau(2024)}]{ardia2024twitter}
+\bibinfo{author}{Ardia, D.}, \bibinfo{author}{Bluteau, K.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Twitter and cryptocurrency pump-and-dumps}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{95}, \bibinfo{pages}{103479}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2024.103479}.
 %Type = Misc
 \bibitem[{{Arkham Research}(2025)}]{arkham2025jelly}
 \bibinfo{author}{{Arkham Research}}, \bibinfo{year}{2025}.
@@ -122,6 +139,15 @@
 \newblock \bibinfo{journal}{ACM Computing Surveys} \bibinfo{volume}{41},
   \bibinfo{pages}{1--58}.
 \newblock \DOIprefix\doi{10.1145/1541880.1541882}.
+%Type = Article
+\bibitem[{Charfeddine and Mahrous(2024)}]{charfeddine2024what}
+\bibinfo{author}{Charfeddine, L.}, \bibinfo{author}{Mahrous, A.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{What drives cryptocurrency pump and dump schemes:
+  Coin versus market factors?}
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{67},
+  \bibinfo{pages}{105861}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2024.105861}.
 %Type = Misc
 \bibitem[{Chitra(2025)}]{chitra2025autodeleveraging}
 \bibinfo{author}{Chitra, T.}, \bibinfo{year}{2025}.
@@ -339,6 +365,16 @@
 \newblock \bibinfo{journal}{International Journal of Blockchains and
   Cryptocurrencies} \bibinfo{volume}{7}, \bibinfo{pages}{374--400}.
 \newblock \DOIprefix\doi{10.1504/ijbc.2026.157782}.
+%Type = Article
+\bibitem[{Liu et~al.(2021)Liu, Wang, Zhang and Zheng}]{liu2021detecting}
+\bibinfo{author}{Liu, Q.}, \bibinfo{author}{Wang, C.}, \bibinfo{author}{Zhang,
+  P.}, \bibinfo{author}{Zheng, K.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Detecting stock market manipulation via machine
+  learning: Evidence from {China Securities Regulatory Commission} punishment
+  cases}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{78}, \bibinfo{pages}{101887}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2021.101887}.
 %Type = Misc
 \bibitem[{Liu and Zhu(2022)}]{liu2022fighting}
 \bibinfo{author}{Liu, Z.}, \bibinfo{author}{Zhu, H.}, \bibinfo{year}{2022}.
@@ -381,6 +417,24 @@
 \newblock \bibinfo{journal}{PLOS ONE} \bibinfo{volume}{10},
   \bibinfo{pages}{e0118432}.
 \newblock \DOIprefix\doi{10.1371/journal.pone.0118432}.
+%Type = Article
+\bibitem[{Serneels(2023)}]{serneels2023detecting}
+\bibinfo{author}{Serneels, S.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Detecting wash trading for nonfungible tokens}.
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{52},
+  \bibinfo{pages}{103374}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2022.103374}.
+%Type = Article
+\bibitem[{Sila et~al.(2026)Sila, Kocenda, Kristoufek and
+  Kukacka}]{sila2026determinants}
+\bibinfo{author}{Sila, J.}, \bibinfo{author}{Kocenda, E.},
+  \bibinfo{author}{Kristoufek, L.}, \bibinfo{author}{Kukacka, J.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Determinants of wash trading in major
+  cryptoexchanges}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{117}, \bibinfo{pages}{105283}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2026.105283}.
 %Type = Article
 \bibitem[{Tao et~al.(2022)Tao, Day, Ling and Drapeau}]{tao2022detecting}
 \bibinfo{author}{Tao, X.}, \bibinfo{author}{Day, A.}, \bibinfo{author}{Ling,
@@ -470,5 +524,14 @@
   \bibinfo{booktitle}{2023 IEEE Symposium on Security and Privacy (SP)}, pp.
   \bibinfo{pages}{2444--2461}.
 \newblock \DOIprefix\doi{10.1109/sp46215.2023.10179435}.
+%Type = Article
+\bibitem[{Zouari et~al.(2026)Zouari, Alon and Shtudiner}]{zouari2026code}
+\bibinfo{author}{Zouari, M.}, \bibinfo{author}{Alon, I.},
+  \bibinfo{author}{Shtudiner, Z.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{When code fails: Operational trust shocks and
+  liquidity scarring in decentralized finance}.
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{113},
+  \bibinfo{pages}{110877}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2026.110877}.
 
 \end{thebibliography}
