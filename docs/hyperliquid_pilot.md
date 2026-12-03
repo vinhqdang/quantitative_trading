@@ -141,3 +141,69 @@ The six candidates split into one strong new candidate (XPL Apr-02), one coordin
 - for XPL Apr-02 and POPCAT, funds moved out of the perp accounts in the hour before the liquidation (XPL Apr-02: withdrawals of 4.4 M; POPCAT: 0.83 M moved to spot balances).
 
 These are candidates for a second, ring-level screen to run after the account-level age-and-size rule. Its false-alarm rate on ordinary clusters can be measured on the 1,695 clusters of the liquidation search. With XPL Apr-02 the set has five episodes: four press-labelled and one data-identified, the last to be presented separately.
+
+## Round 5 (2026-12-03): ring-level screen over all liquidation clusters
+
+Script `ring_screen.py`, output `ring_screen_clusters.csv` (one row per cluster, all features and flags). The HLP liquidator is removed from every cluster first, leaving 1,686 clusters of at least 3 accounts.
+
+**Stage 1** uses only the data already collected for every cluster. A cluster passes if any of three conditions holds:
+
+- One sender funds at least 3 ring accounts and at least half of the ring, while funding at most 10% of the distinct accounts in other clusters of the same coin. This passes 38 clusters.
+- At least 3 accounts are younger than 3 days and make up at least half of the ring. This passes 8 clusters.
+- At least half of the ring moves at least 1,000 USD each out of the perp account in the 2 hours before the liquidation. This passes 4 clusters.
+
+In all, 43 clusters pass. 30 of them are late enough (from 19 Nov 2025) for Reservoir market fills.
+
+**Stage 2** flags a cluster if all three of the following hold:
+
+- In some hour of the 12 before the liquidation, the ring makes at least 20% of the coin's taker notional.
+- The price runs at least 15% in the ring's direction over those 12 hours (1-minute VWAP, trades strictly before each anchor).
+- At least half of that run-up is given back by 6 hours after the liquidation.
+
+These thresholds were set by looking at FARTCOIN Apr-08 and XPL Apr-02 as positives and the ordinary candidates of Round 4 as negatives. The honest output is therefore the number of other clusters flagged.
+
+**Results**
+
+| cluster | role | max hourly ring share | ring share pooled over 12 h | run-up (1 / 5 / 15 min bins) | reversal | liquidation closed by | top funder (accounts it funds overall) |
+|---|---|---|---|---|---|---|---|
+| FARTCOIN long 2026-04-08 | calibration | 32% | 25% | 24% / 23% / 22% | 1.52 | order book | `0x6b9e77…` (571) |
+| XPL long 2026-04-02 | calibration | 39% | 13% | 48% / 43% / 41% | 0.90 | 94% auto-deleveraging | `0x6b9e77…` (571) |
+| FARTCOIN long 2026-08-22 18:03 | new | 48% | 15% | 17% / 16% / 15% | 1.38 | order book | `0x6b9e77…` (571) |
+
+Where the other cases land:
+
+- XPL Nov-01 passes Stage 1 but its run-up is 7%.
+- XRP long 2026-08-22 05:09, funded by the same sender, has a 20% run-up but a maximum hourly share of 16%.
+- ZEC, ETH Aug-22 and HYPE fail on ring share or run-up.
+- POPCAT and ETH Oct-14 predate the market data; both pass Stage 1 on account age.
+
+Outside the two calibration episodes, the screen flags one cluster in 11.9 months of coverage.
+
+**The new flag is weak evidence.**
+
+FARTCOIN Aug-22 has eight accounts of 1 to 11 days (one older account), six of them funded by `0x6b9e77…`, and none shared with the earlier rings. From 18 to 10 minutes before the liquidation, six accounts sent a total of 3.79 M USD from their spot balances to the system address `0x2000…0000`, which is probably the bridge to HyperEVM.
+
+Against reading it as manipulation:
+
+- The run-up passes the threshold only with 1- and 5-minute bins (14.8% with 15-minute bins).
+- The 48% hourly share falls in a thin hour (1.2 M USD of taker flow); over 12 hours the ring's share is 15%.
+- The ring bought only 25k USD in the last 30 minutes, so it did not make the peak.
+- The liquidations went through the order book, without auto-deleveraging or bad debt.
+
+It is a lead for a case study, not a label.
+
+**The common funder is probably a service, not one actor.** `0x6b9e77…` funds 571 of the 5,522 liquidated accounts with known ledgers. It is the top funder of 21 of the 38 funder-gated clusters, and it passes the base-rate test only on thin coins such as FARTCOIN and XPL (about 11% on BTC). The two calibration episodes, XPL Nov-01, XRP Aug-22 and the new flag all share it. The flag is therefore not out-of-sample evidence, and the link between these rings is a hypothesis to test, for example by the timing and amounts of the sends across all 571 accounts.
+
+**Method notes from the review.**
+
+- The base rate is computed on distinct accounts: 2,252 accounts appear in more than one cluster, up to 135 times.
+- Internal transfers carry their amount in `usdc`.
+- Reversal uses the price after the liquidation, so the screen classifies events after the fact; it is not an early warning. Its discriminating parts are the run-up and the ring share.
+
+### Status after Round 5
+
+The two-stage screen reproduces its calibration episodes and flags one further cluster in a year, so its false-alarm rate is low. Its recall cannot be measured with two calibration positives, and its only new flag is fragile. For a paper the screen is a triage tool, not a validated detector. The firm results remain:
+
+- the coincidence test fails on every episode;
+- the account-level age-and-size rule fires on all three scorable press-labelled episodes at about three accounts a day;
+- the case studies identify XPL Apr-02 as a clear data-identified episode, with a cash extraction of 2.8 M USD and 0.6 M of bad debt.
