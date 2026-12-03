@@ -2,7 +2,7 @@
 """Publication figures 1-4 for the liquidation-manipulation screening paper.
 
 Usage:
-    python3 paper/make_figures.py DATADIR
+    python3 paper_hl/make_figures.py DATADIR
 
 DATADIR is the raw-cache directory (contains case_market/ and case_cache/).
 Tables are read from results/hyperliquid/. Outputs are written to
@@ -205,13 +205,16 @@ def fig1(datadir):
 
 
 # ---------------------------------------------------------------- Figure 2
+EP_NAME = {"XPL": "XPL Aug"}   # label_hits.csv calls the August 2025 episode "XPL"
+
+
 def fig2():
     fa = pd.read_csv(RES / "false_alarm_days.csv").sort_values("D_days")
     lh = pd.concat([pd.read_csv(RES / "label_hits.csv"), pd.read_csv(RES / "xpl_apr_label_hits.csv")], ignore_index=True)
     fired = {}
     for D in fa.D_days:
         sub = lh[(lh.D_days == D) & (lh.labelled_alarm_hours > 0)]
-        fired[D] = [f"{r.episode} {int(r.labelled_alarm_hours)}" for r in sub.itertuples()]
+        fired[D] = [f"{EP_NAME.get(r.episode, r.episode)} {int(r.labelled_alarm_hours)}" for r in sub.itertuples()]
 
     x = np.arange(len(fa))
     fig, ax = plt.subplots(figsize=(W_HALF, 2.9))
@@ -241,20 +244,21 @@ def fig2():
 def fig3():
     cal = pd.concat([pd.read_csv(RES / "benchmark_calibration.csv"), pd.read_csv(RES / "xpl_apr_calibration.csv")], ignore_index=True)
     dates = {"JELLY": "Mar 2025", "XPL": "Aug 2025", "FARTCOIN": "Apr 2026",
-             "POPCAT (18-24 Nov)": "18–24 Nov 2025", "XPL Apr": "26 Mar–3 Apr 2026"}
-    labels = [f"{e.split(' (')[0]}\n{dates[e]}" for e in cal.episode]
+             "POPCAT (18-24 Nov)": "Nov 2025", "XPL Apr": "Mar–Apr 2026"}
+    names = {"XPL": "XPL Aug", "POPCAT (18-24 Nov)": "POPCAT", "XPL Apr": "XPL Apr"}
+    labels = [f"{names.get(e, e.split(' (')[0])}\n{dates[e]}" for e in cal.episode]
     pct = cal.bg_share_p01 * 100
     x = np.arange(len(cal))
     fig, ax = plt.subplots(figsize=(W_HALF, 2.5))
     bars = ax.bar(x, pct, width=0.55, color=SKY, edgecolor=BLACK, lw=0.5, hatch="//")
-    ax.axhline(1.0, color=VERMIL, ls="--", lw=1.0)
+    ax.axhline(1.0, color=VERMIL, ls="--", lw=1.0, label="Nominal 1% level")
     ax.set_xlim(-0.6, len(cal) - 0.4)
-    ax.text(len(cal) - 0.42, 1.0, "nominal\n1%", color=VERMIL, ha="left", va="bottom", fontsize=8)
+    ax.legend(frameon=False, loc="upper right", fontsize=7)
     for xi, v, n in zip(x, pct, cal.bg_accounts_tested):
         ax.annotate(f"{v:.1f}%\nn = {n:,}", (xi, v), xytext=(0, 3), textcoords="offset points",
                     ha="center", va="bottom", fontsize=8)
     ax.set_xticks(x)
-    ax.set_xticklabels(labels, fontsize=8)
+    ax.set_xticklabels(labels, fontsize=7)
     ax.set_ylabel("Background accounts with p ≤ 0.01 (%)")
     ax.set_ylim(0, pct.max() * 1.45)
     ax.grid(axis="y", lw=0.3, color="#DDDDDD")

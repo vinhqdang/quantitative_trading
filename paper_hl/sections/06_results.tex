@@ -28,15 +28,15 @@ FARTCOIN & volume & 1 of 1,324 & 2.0 & 4 of 4 & 0 \\
 FARTCOIN & net & 1 of 530 & 1.0 & 4 of 4 & 0 \\
 FARTCOIN & pair & 207 of 222 & 405.5 & 0 of 4 & 100 \\
 XPL (Apr) & coinc & 67 of 89 & 125.5 & 0 of 10 & 100 \\
-XPL (Apr) & volume & 1 of 233 & 1.0 & 8 of 11 & 1.0 \\
-XPL (Apr) & net & 1 of 233 & 1.0 & 10 of 11 & 1.0 \\
+XPL (Apr) & volume & 1 of 233 & 1.0 & 8 of 11 & 1 \\
+XPL (Apr) & net & 1 of 233 & 1.0 & 10 of 11 & 1 \\
 XPL (Apr) & pair & 26 of 206 & 80.0 & 0 of 10 & 76 \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\footnotesize Notes: Best rank is taken in the labelled account's best event hour, and median rank is over event hours. The background false alarm is the share of same-coin background hours whose highest score is at least the best labelled score. Background hours are 53 for JELLY, 58 for XPL (Aug), 92 for FARTCOIN and 205 for XPL (Apr). POPCAT is not in the table, because its background is a separate week and its ring accounts are compared with the background 99th percentile below.
+\par\vspace{2pt}\footnotesize Notes: Best rank is taken in the labelled account's best event hour, and median rank is over event hours. Rank denominators are the accounts that the screen scores in that hour. The background false alarm is the share of same-coin background hours whose highest score is at least the best labelled score. Background hours are 53 for JELLY, 58 for XPL (Aug), 92 for FARTCOIN and 205 for XPL (Apr). POPCAT is not in the table, because its background is a separate week and its ring accounts are compared with the background 99th percentile below.
 \end{table}
 
-The test is also miscalibrated. Between 4.3\% and 10.9\% of background accounts reach p $\le$ 0.01, against a nominal 1\% (Table~\ref{tab:calib}, Figure~\ref{fig:calib}), because background accounts are not exchangeable. JELLY's longs placed no taker fills in the attack hour, so a test on taker flow cannot see them.
+The test is also miscalibrated. Between 4.3\% and 10.9\% of background accounts reach p $\le$ 0.01, against a nominal 1\% (Table~\ref{tab:calib}, Figure~\ref{fig:calib}), probably because background accounts are not exchangeable. JELLY's longs placed no taker fills in the attack hour, so a test on taker flow cannot see them.
 
 \begin{table}[tbp]
 \centering
@@ -53,7 +53,7 @@ POPCAT (18--24 Nov 2025) & 1,736 & 10.9 \\
 XPL (26 Mar--3 Apr 2026) & 8,017 & 7.7 \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\footnotesize Notes: The nominal rate under the null is 1\%. Background accounts exclude the labelled accounts.
+\par\vspace{2pt}\footnotesize Notes: The nominal rate under the null is 1\%. Background accounts are those active in the same-coin hours in which no labelled account trades.
 \end{table}
 
 \begin{figure}[tbp]
@@ -111,9 +111,9 @@ XPL (Apr) & 426 & 14 & 26 & 1, 2, 3, 5, 6, 8 (6 of 7) \\
 
 \subsection{Alarm load across the exchange}\label{sec:res-alarm}
 
-At D = 3 days the exchange-wide rule raises 148 alarm coin-hours in the 30 sampled days, which is 3.8\% of the 3,877 qualifying coin-hours. That is 4.9 coin-hour alarms a day, involving on average 2.5 distinct accounts a day (95\% day-bootstrap interval 3.4 to 6.7 coin-hour alarms a day). A size-only rule at the same 1 M USD threshold alarms every qualifying coin-hour, which is 129 a day, so the age condition reduces the load by a factor of about 26 at D = 3 (Table~\ref{tab:alarm}, Figure~\ref{fig:alarm}).
+At D = 3 days the exchange-wide rule raises 148 alarm coin-hours in the 30 sampled days, which is 3.8\% of the 3,877 qualifying coin-hours. That is 4.9 coin-hour alarms a day, involving 2.5 distinct accounts a day, as defined in the note to Table~\ref{tab:alarm} (95\% day-bootstrap interval 3.4 to 6.7 coin-hour alarms a day). A size-only rule at the same 1 M USD threshold alarms every qualifying coin-hour, which is 129 a day, so the age condition reduces the load by a factor of about 26 at D = 3 (Table~\ref{tab:alarm}, Figure~\ref{fig:alarm}).
 
-Recall by episode is 3 of 4 at D = 1, because the XPL August label fires only from D = 3, and 4 of 4 at D = 3, 7 and 14. For 4 of 4 the one-sided 95\% Clopper--Pearson lower bound is 0.47. This is an episode count, not an estimate of a detection rate. The JELLY label 0x20e8fd is in the top two in the attack hour, and the short 0xde9593 fires only at D = 14. Three of the four FARTCOIN labels fire at every D, and the fourth, 0x71c97d, is never in the top two. The FARTCOIN alarms at 20:00, 21:00 and 22:00 UTC on 8 April fall before the 23:00 liquidation, inside the 12-hour run-up in which the price rose 18.9\%. The XPL April ring fires in five coin-hours from 1 April 14:00 UTC, about 31 hours before liquidation, at every D. No other XPL coin-hour alarms in the nine days from 26 March to 3 April.
+Recall by episode is 3 of 4 at D = 1, because the XPL August label fires only from D = 3, and 4 of 4 at D = 3, 7 and 14. For 4 of 4 the one-sided 95\% Clopper--Pearson lower bound is 0.47. This is an episode count, not an estimate of a detection rate. The JELLY label 0x20e8fd is in the top two in the attack hour, and the short 0xde9593 fires only at D = 14. JELLY has a single qualifying coin-hour, and its firing account 0x20e8fd is first seen 25 minutes into the hour (negative age). Three of the four FARTCOIN labels fire at every D, and the fourth, 0x71c97d, is never in the top two. The FARTCOIN alarms at 20:00, 21:00 and 22:00 UTC on 8 April fall before the 23:00 liquidation, inside the 12-hour run-up in which the price rose 18.9\%. The XPL April ring fires in five coin-hours, through four of its seven accounts, from 1 April 14:00 UTC, about 31 hours before liquidation, at every D. No other XPL coin-hour alarms in the nine days from 26 March to 3 April.
 
 \begin{table}[tbp]
 \centering
@@ -131,18 +131,18 @@ Threshold (M USD) / row & Qualifying coin-hours a day & Alarms a day, D = 1 & D 
 1.0, size only (no age test) & 129.2 & 129.2 & 129.2 & 129.2 & 129.2 & n/a \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\footnotesize Notes: The rule flags the two largest accounts of each coin-hour whose largest account traded at least the threshold, if either is younger than D days. Size only flags every such coin-hour. Distinct accounts are averaged over the 30 days. The 0.5 M row has 519 coin-hours with unknown age, so its alarm counts are lower bounds. The sample is drawn from 18 November 2025 to 17 November 2026 with seed 20261202. It contains 1 April 2026, when two of the 148 alarms at D = 3 are XPL ring hours (14:00 and 15:00 UTC). They are kept, and removing them would change the rate by 0.07 a day.
+\par\vspace{2pt}\footnotesize Notes: The rule flags the two largest accounts of each coin-hour whose largest account traded at least the threshold, if either is younger than D days. Size only flags every such coin-hour. Distinct accounts counts each account once across the 30 days and divides by 30, so it understates a per-day count; at D = 3 the count of distinct (account, coin, day) triples is 3.1 a day. The 0.5 M row has 519 coin-hours with unknown age, so its alarm counts are lower bounds. The sample is drawn from 18 November 2025 to 17 November 2026 with seed 20261202. It contains 1 April 2026, when two of the 148 alarms at D = 3 are XPL ring hours (14:00 and 15:00 UTC). They are kept, and removing them would change the rate by 0.07 a day.
 \end{table}
 
 \begin{figure}[tbp]
 \centering
 \IfFileExists{figures/fig2_alarm_load.pdf}{\includegraphics[width=0.6\textwidth]{figures/fig2_alarm_load.pdf}}{\fbox{figure placeholder}}
-\caption{Alarm coin-hours per day by D for the top-one-or-two rule and the top-one-only rule. Below each D, the labelled coin-hours that alarm in each episode.}\label{fig:alarm}
+\caption{Alarm coin-hours per day by D for the top-one-or-two rule and the top-one-only rule. Below each D, the labelled coin-hours that alarm in each episode (JELLY, XPL Aug, FARTCOIN and XPL Apr).}\label{fig:alarm}
 \end{figure}
 
 \FloatBarrier
 
-A 5 M USD threshold cuts the load to 1.0 alarm a day at D = 1 and 2.0 at D = 3, but JELLY then no longer qualifies, since its largest hourly account traded 4.09 M USD. The 30 sampled days contain the XPL April episode but not JELLY or XPL in August. An age-only rule with no size condition is not evaluated on them. On three days of August 2025 (XPL excluded), the top account alone alarms 25 coin-hours a day at a 100k USD floor and 6.2 at 1 M USD, which shows how much the size floor matters.
+A 5 M USD threshold cuts the load to 1.0 alarm a day at D = 1 and 2.0 at D = 3, but JELLY then no longer qualifies, since its largest hourly account traded 4.09 M USD. The 30 sampled days include 1 April 2026, when the XPL April ring begins to alarm, but not 2 April, nor any JELLY or XPL August day. An age-only rule with no size condition is not evaluated on them, because ages were fetched only for the top accounts of qualifying coin-hours. On three days of August 2025 (XPL excluded) at D = 3, the top account alone alarms 25 coin-hours a day at a 100k USD floor and 6.2 at 1 M USD, which shows how much the size floor matters.
 
 \subsection{The liquidation record: search and case studies}\label{sec:res-cases}
 
@@ -152,7 +152,7 @@ The liquidation search recovers three of the four press-alleged episodes in its 
 \centering
 \caption{Case studies of the candidate clusters: composition and liquidation}\label{tab:cases}
 \footnotesize
-\begin{tabular}{@{}L{0.30}R{0.14}R{0.16}R{0.15}L{0.18}@{}}
+\begin{tabular}{@{}L{0.32}R{0.12}R{0.15}R{0.15}L{0.18}@{}}
 \toprule
 Candidate & Accounts (young) & Liquidated by ring (M USD) & Vault liquidator (M USD) & Absorbed by \\
 \midrule
@@ -166,16 +166,16 @@ FARTCOIN long, 8 Apr 2026 & 3 (3) & 23.4 & 0.0 & Order book \\
 POPCAT long, 12 Nov 2025 & 27 (27) & 36.4 & 21.3 & Vault liquidator \\
 \bottomrule
 \end{tabular}
-\par\vspace{2pt}\footnotesize Notes: Accounts are those in the cluster after the vault's liquidator is removed. The FARTCOIN ring of three accounts is the search cluster, and the fourth labelled account is linked outside the window.
+\par\vspace{2pt}\footnotesize Notes: Accounts are those in the cluster after the vault's liquidator is removed. The FARTCOIN ring of three accounts is the search cluster, and the fourth labelled account is linked outside the window. ADL: auto-deleveraging.
 \end{table}
 
 \begin{table}[tbp]
 \centering
 \caption{Case studies of the candidate clusters: economics and price}\label{tab:econ}
 \footnotesize
-\begin{tabular}{@{}L{0.24}R{0.12}R{0.16}R{0.13}R{0.16}R{0.11}@{}}
+\begin{tabular}{@{}L{0.26}R{0.12}R{0.14}R{0.12}R{0.16}R{0.12}@{}}
 \toprule
-Candidate & Ring PnL (M USD) & Net cash out, 30 days (M USD) & Bad debt (M USD) & Price change, T$-$12 h to T (max) (\%) & Price change, T$-$12 h to T+6 h (\%) \\
+Candidate & Ring PnL (M USD) & Net cash out, 30 d (M USD) & Bad debt (M USD) & Price T$-$12 h to T (max, \%) & Price T$-$12 h to T+6 h (\%) \\
 \midrule
 XPL long, 2 Apr 2026 & +2.18 & +2.78 & 0.61 & +39.4 (+47.7) & +5.0 \\
 XPL long, 1 Nov 2026 & $-$0.69 & $-$1.58 & 0.00 & +3.8 (+6.7) & $-$7.8 \\
@@ -192,12 +192,14 @@ POPCAT long, 12 Nov 2025 (API) & $-$3.34 & $-$4.10 & 0.00 & n/a & n/a \\
 
 \FloatBarrier
 
-The XPL cluster of 2 April 2026 is the strongest case in the search. Its seven accounts were 0.1 to 1.5 days old at liquidation, and each received one USDC deposit of 230k to 300k USD, 1.85 M USD in all. The ring bought 15.1 M USD of XPL in the seven days before liquidation, about 94\% of it as taker buying. In the hour from 17:10 UTC it made 39\% of taker flow. Over the 12 hours before liquidation its pooled share of taker notional was 13.0\%, and the price rose 39\% over those hours. Between 20:35:06 and 20:39:50 UTC the accounts withdrew 4.4 M USD, 31 to 36 minutes before they were liquidated together within six seconds. Of the liquidated size, 94\% was closed by ADL against profitable shorts, and the accounts ended with equity of $-$0.61 M USD. Net cash out over the 30 days before liquidation was 2.78 M USD, a cash-flow measure and not a profit. Six hours after liquidation the price was 5\% above its level 12 hours earlier (Figure~\ref{fig:xpl}). The withdrawals are consistent with a reduction in the equity that absorbed the loss, but no margin trace tests this. CoinEdition states that no coordination has been confirmed (Section~\ref{sec:sources}), so this is a data-identified case and not a confirmed manipulation.
+The XPL cluster of 2 April 2026 is the strongest case in the search. Its seven accounts were 0.1 to 1.5 days old at liquidation, and each received one USDC deposit of 230k to 300k USD, 1.85 M USD in all. The ring bought 15.1 M USD of XPL in the seven days before liquidation, about 94\% of it as taker buying. In the hour from 17:10 UTC it made 39\% of taker flow. Over the 12 hours before liquidation its pooled share of taker notional was 13.0\%, and the price rose 39\% over those hours. Between 20:35:06 and 20:39:50 UTC the accounts withdrew 4.4 M USD, 31 to 36 minutes before they were liquidated together within six seconds.
+
+Of the liquidated size, 94\% was closed by ADL against profitable shorts, and the accounts ended with equity of $-$0.61 M USD. Net cash out over the 30 days before liquidation was 2.78 M USD. Six hours after liquidation the price was 5\% above its level 12 hours earlier (Figure~\ref{fig:xpl}). The withdrawals are consistent with a reduction in the equity that absorbed the loss, but no margin trace tests this. CoinEdition states that no coordination has been confirmed (Section~\ref{sec:sources}), so it remains a press-alleged case that these data do not confirm as manipulation. Ring PnL is positive only in this episode (+2.18 M USD); it is negative in FARTCOIN ($-$2.15 M) and POPCAT ($-$3.34 M), so the profit channel is observed in one of the five episodes.
 
 \begin{figure}[tbp]
 \centering
 \IfFileExists{figures/fig1_xpl_timeline.pdf}{\includegraphics[width=\textwidth]{figures/fig1_xpl_timeline.pdf}}{\fbox{figure placeholder}}
-\caption{XPL long of 2 April 2026. The price is a one-minute VWAP of taker trades. The lower panel shows the ring's cumulative taker buying. The withdrawals (20:35:06 to 20:39:50 UTC) and the liquidation (21:10:52 to 21:10:58 UTC) are marked. Times are UTC.}\label{fig:xpl}
+\caption{XPL long of 2 April 2026. The price is a one-minute volume-weighted average price (VWAP) of taker trades. The cumulative buying is measured from 26 March, seven days before liquidation, so the lower panel does not start at zero at 06:00. The lower panel shows the ring's cumulative taker buying. The withdrawals (20:35:06 to 20:39:50 UTC) and the liquidation (21:10:52 to 21:10:58 UTC) are marked. Times are UTC.}\label{fig:xpl}
 \end{figure}
 
 \FloatBarrier
@@ -214,9 +216,9 @@ Stage 1 passes 14 of the 1,686 clusters: four through the funder condition, eigh
 \centering
 \caption{Ring-level screen: Stage 2 values for the clusters with market coverage}\label{tab:ring}
 \footnotesize
-\begin{tabular}{@{}L{0.26}L{0.15}R{0.10}R{0.10}R{0.15}R{0.10}C{0.05}@{}}
+\begin{tabular}{@{}L{0.20}L{0.12}R{0.08}R{0.09}R{0.22}R{0.10}C{0.05}@{}}
 \toprule
-Cluster & Stage 1 gate & Max hourly share (\%) & Pooled 12 h share (\%) & Run-up, 1/5/15 min bins (\%) & Reversal $R$ & Flag \\
+Cluster & Stage 1 gate & Max hourly share (\%) & Pooled 12 h share (\%) & Peak run-up, 1/5/15 min bins (\%) & Reversal $R$ & Flag \\
 \midrule
 FARTCOIN long, 8 Apr 2026 (calibration) & young & 32.2 & 24.5 & 23.7 / 22.9 / 21.6 & 1.52 & yes \\
 XPL long, 2 Apr 2026 (calibration) & young, outflow & 39.0 & 13.0 & 47.7 / 43.3 / 41.4 & 0.90 & yes \\
@@ -230,20 +232,19 @@ BTC long, 25 Aug 2026 & outflow & 3.2 & 0.8 & 2.8 / 2.5 / 2.4 & 0.88 & no \\
 XRP long, 22 Aug 2026, 05:09 (not gated) & none & 15.8 & 6.4 & 20.4 / 19.8 / 17.6 & 0.71 & no \\
 \bottomrule
 \end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Max hourly share is the largest one-hour ratio of ring to coin taker notional in the 12 hours before liquidation; pooled share is the same ratio over the 12 hours. Reversal $R=1-r/u$ is defined in Section~\ref{sec:design}. The flag requires a max hourly share of at least 20\%, a run-up of at least 15\% and $R\ge 0.5$. Stage 1 gates: young is at least three accounts under three days old and half the ring; funder is a non-channel sender funding at least three ring accounts and half the ring; outflow is half the ring moving at least 1,000 USD out of the perpetual account in two hours. Outflows passing the gate are 3.79 M USD (FARTCOIN, 22 Aug), 4.40 M USD (XPL, 2 Apr), 189k USD (ETH, 3 Feb) and 27k USD (BTC, 25 Aug). The XRP cluster fails Stage 1 and is shown for comparison. The ADL share of liquidations is 94\% for XPL (2 Apr) and zero for the other clusters with market coverage. Peak run-up is the peak of the one-minute VWAP over $[T-12\mathrm{h},T)$, signed by ring direction. The gate is permissive: it passes the BTC cluster on 27k USD.
 \end{table}
-\par\vspace{2pt}\footnotesize Notes: Max hourly share is the largest one-hour ratio of ring to coin taker notional in the 12 hours before liquidation; pooled share is the same ratio over the 12 hours. Reversal $R=1-r/u$ is defined in Section~\ref{sec:design}. The flag requires a max hourly share of at least 20\%, a run-up of at least 15\% and $R\ge 0.5$. Stage 1 gates: young is at least three accounts under three days old and half the ring; funder is a non-channel sender funding at least three ring accounts and half the ring; outflow is half the ring moving at least 1,000 USD out of the perpetual account in two hours. Outflows passing the gate are 3.79 M USD (FARTCOIN, 22 Aug), 4.40 M USD (XPL, 2 Apr), 189k USD (ETH, 3 Feb) and 27k USD (BTC, 25 Aug). The XRP cluster fails Stage 1 and is shown for comparison. The ADL share of liquidations is 94\% for XPL (2 Apr) and zero for the other clusters with market coverage.
-
 
 \begin{figure}[tbp]
 \centering
 \IfFileExists{figures/fig4_ring_screen.pdf}{\includegraphics[width=0.6\textwidth]{figures/fig4_ring_screen.pdf}}{\fbox{figure placeholder}}
-\caption{Stage 2 values for the nine gated clusters with market coverage (coloured) and the 21 ungated clusters with market coverage (grey). The horizontal axis is the maximum hourly share of ring taker notional and the vertical axis is the 12-hour run-up. The solid vertical line marks the 20\% share threshold and the dashed horizontal line the 15\% run-up threshold. The three flagged clusters pass all Stage 2 conditions.}\label{fig:ring}
+\caption{Stage 2 values for the nine gated clusters with market coverage (vermilion diamonds: flagged; blue circles: not flagged) and the 21 ungated clusters with market coverage (grey circles). The horizontal axis is the maximum hourly share of ring taker notional and the vertical axis is the 12-hour run-up. The solid vertical line marks the 20\% share threshold and the dashed horizontal line the 15\% run-up threshold. The three flagged clusters pass all Stage 2 conditions.}\label{fig:ring}
 \end{figure}
 
 \FloatBarrier
 
 The calibration cases reproduce, as expected, because their thresholds were set on them. XPL on 2 April is flagged in all 60 cells of a grid of alternative settings (share and run-up thresholds of 10\% to 30\%, reversal thresholds of 0.3 to 0.7). FARTCOIN on 8 April is flagged in 45 cells, losing those with a 30\% run-up threshold, and FARTCOIN on 22 August in 30, losing those with run-up thresholds of 20\% or more. No other cluster is flagged in any cell.
 
-The new flag is weak evidence. Its run-up passes 15\% only with 1- and 5-minute bins (17.0\% and 15.9\%). Its 48.0\% hourly share falls in a thin hour with 1.2 M USD of taker flow, and the ring bought only 25k USD in the last 30 minutes. Its liquidations went through the order book, with no ADL and no bad debt. The flag therefore rests on the outflow condition: six accounts sent 3.79 M USD to the system address 0x200000, probably the HyperEVM bridge, shortly before liquidation. We treat the cluster as a lead for a case study.
+The new flag is weak evidence. Its run-up passes 15\% only with 1- and 5-minute bins (17.0\% and 15.9\%). Its 48.0\% hourly share falls in a thin hour with 1.2 M USD of taker flow, and the ring bought only 25k USD in the last 30 minutes. Its liquidations went through the order book, with no ADL and no bad debt. The flag therefore rests on the outflow condition: six accounts sent 3.79 M USD to the system address 0x200000, probably the HyperEVM bridge, shortly before liquidation, so we treat the cluster as a lead for a case study.
 
 The near misses are informative. XPL on 1 November 2026 passes Stage 1, but its run-up is 6.7\%. The XRP cluster of 22 August 2026 fails Stage 1, and its maximum hourly share of 15.8\% is below the 20\% threshold. Stage 2 is ex post, since its reversal uses prices after liquidation, and with two calibration positives its recall cannot be measured. It is a triage rule for choosing cases to study, not a validated detector.
