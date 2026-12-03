@@ -1,0 +1,1080 @@
+\documentclass[12pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{placeins}
+\usepackage[authoryear,round]{natbib}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\textwidth}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1\textwidth}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1\textwidth}}
+\sloppy
+\setlength{\tabcolsep}{3pt}
+\begin{document}
+\title{Do label-free screens catch liquidation manipulation?\\Public account data from a perpetual-futures exchange}
+\date{}
+\maketitle
+\begin{abstract}
+Perpetual-futures exchanges close under-margined accounts by forced sale, and a thin market can let an account gain from the closures it causes. Using public account-level data, we score label-free screens against five press-alleged episodes on Hyperliquid, four of them scorable. A timing-coincidence test ranks no labelled account in the top five of an event hour and rejects 4--11\% of background accounts at the 1\% level. In coin-hours whose largest account traded at least 1 million USD, flagging the two largest accounts if either is younger than three days fires on all four episodes (one-sided 95\% lower bound on recall 0.47), at about five coin-hour alarms a day against 129 for size alone. A ring screen on 1,686 liquidation clusters recovers three alleged episodes. The screens are tuned on the labelled cases, so they are candidates for testing, not validated detectors.
+\end{abstract}
+
+\noindent\textbf{Keywords:} Liquidation ; Market manipulation ; Perpetual futures ; Decentralised exchanges ; Surveillance ; Hyperliquid.\\
+\noindent\textbf{JEL classification:} JEL: G14 ; G18 ; G23 ; K22.
+
+
+
+\section*{Plain language summary}
+Some traders on perpetual-futures exchanges are accused of pushing a price so that other traders are closed out by force, and of profiting from the result. We test simple screens that use only public account data to find such accounts, using five cases alleged in press reports. A test of whether accounts trade at the same moments fails and flags many ordinary accounts. A rule that looks for very new accounts among the largest traders in a market hour finds all four of the cases that can be scored, and raises about five alarms a day across the exchange. The screens were tuned on these few cases, so they are leads for further testing, not proven detectors.
+
+
+\section{Introduction}
+\label{sec:intro}
+
+Perpetual futures are leveraged contracts with no expiry date. An exchange that lists them closes any account whose equity falls below maintenance margin, by forced sale. In a thin market a forced sale moves the price, so an account that holds a large leveraged position can push the price against other traders and gain when their positions are closed. On Hyperliquid, a decentralised perpetual-futures exchange, liquidations are executed through the order book, and the mark price that governs them combines external prices with the venue's own book state \citep{hyperliquid2026liquidations}. When an account's value turns negative, opposite-side positions are auto-deleveraged (ADL), ranked by unrealised profit and leverage \citep{hyperliquid2026adl}. Press and analyst reports attribute several episodes of this kind to small groups of accounts, including a March 2025 episode in the JELLY market and an April 2026 episode in FARTCOIN.
+
+The losses can fall on parties outside the trade. Press reports put the loss to the protocol vault at about 1.5 million USD (Section~\ref{sec:sources}), and the same vault is the backstop for liquidations across the venue \citep{hyperliquid2026hlp}. Our fills for that episode show a smaller loss, and Section~\ref{sec:data} reports the difference. A manipulation of this kind moves losses from the traders who are closed out, and sometimes from the vault and its depositors, to the accounts that engineered the closures. Whether it succeeds depends on margin rules, the vault and the ADL ranking, so part of the problem is one of venue design.
+
+Many studies of manipulation work from partial data, such as a few exchanges, a set of messaging groups or a regulator's case file. The background population is then unobserved, and a screen cannot be scored for false alarms on the population it is meant to search. A transparent venue changes this. Its trades, transfers and liquidations are public for every account, so labelled accounts can be placed among all accounts active on the same day, and the false-alarm load of a screen can be measured on ordinary days.
+
+The research question is which label-free screens rank the accounts behind the alleged episodes, and what alarm load each would impose across the exchange. The paper has two parts that share one standard: the rank of labelled accounts and the alarm load on ordinary data. Part A scores account-level screens in each episode's event hours and against the background accounts of the same hours. Part B searches the full liquidation record for clusters of young accounts and screens those clusters on market data.
+
+The timing-coincidence test ranks no labelled account in the top five of an event hour, while a rule based on account age and size fires on all four episodes that can be scored, at a cost of a few coin-hour alarms a day. The liquidation search recovers three press-alleged episodes, and the ring-level screen flags its two calibration cases and one further cluster, although its evidence is partly circular.
+
+Section~\ref{sec:lit} reviews the literature and states the gap. Section~\ref{sec:setting} describes the venue, and Section~\ref{sec:data} describes the data, the episodes and their sources. Section~\ref{sec:design} sets out the screens and the evaluation. Section~\ref{sec:results} reports the results, Section~\ref{sec:discussion} discusses them and sets out the limitations, and Section~\ref{sec:conclusion} concludes. Appendix A lists pitfalls in public account data that any study of this kind must handle.
+
+\section{Related literature}
+\label{sec:lit}
+
+\subsection{Manipulation in markets}
+
+Theory of trade-based manipulation treats it as a large trader's price effect or as a trader's intent. \citet{allen1992stock} model price manipulation by a large trader, and \citet{kyle2008define} propose a definition of illegal price manipulation that a surveillance rule must operationalise. \citet{comerton2011measuring} measure closing-price manipulation in equity markets, and \citet{putnins2012market} survey the wider literature. Forced trading is the link to liquidations. \citet{brunnermeier2005predatory} study predatory trading against investors whose positions must be liquidated. Public ledgers show trades and transfers but not motives, so this paper does not test intent.
+
+\subsection{Crypto manipulation and perpetual futures}
+
+Most crypto evidence concerns pump-and-dump schemes organised in public channels \citep{kamps2018moon,xu2019anatomy,dhawan2023wolf,li2025cryptocurrency}, including its coin-level determinants \citep{charfeddine2024what} and the role of social-media promotion \citep{ardia2024twitter}, and wash trading \citep{cong2023wash,aloosh2024direct,victor2021detecting,sila2026determinants}. Most of these studies begin from a group, a volume figure or a price path that has already been identified. \citet{gandal2018price} show that suspicious trading at one venue affected the Bitcoin price. Theory of perpetual futures is in working papers \citep{he2022fundamentals,ackerer2024perpetual}, and \citet{alexander2020bitmex} show that BitMEX derivatives lead spot prices. \citet{alexander2020price} find that perpetual swaps and futures on unregulated exchanges drive bitcoin price discovery. On Hyperliquid, \citet{zhang2026anatomy} use public account-level data to measure ETH liquidation cascades, and \citet{lim2026anatomy} gives minute-level evidence on the October 2025 crash. Auto-deleveraging has a working-paper literature of its own. \citet{chitra2025autodeleveraging} treat ADL as a last-resort loss-socialisation mechanism, \citet{chitra2026autodeleveraging} study it as an online learning problem, and \citet{campbell2026risk} describe it as a critical but understudied part of risk management. These studies explain cascades or design ADL. They do not rank accounts before a cascade completes.
+
+\subsection{Screens, clustering and evaluation}
+
+Address clustering links pseudonymous addresses into entities \citep{meiklejohn2013fistful,victor2020address}. Common funding is a natural signal on a public ledger, but a deposit contract that forwards credits to many users produces the same pattern as a single controller. Airdrop farming raises a Sybil problem, which \citet{liu2022fighting} address. On Hyperliquid, \citet{albers2026open} release order-level data from a node, and \citet{ding2026beyond} use persistent wallet identity to predict short-horizon returns. Attacks on decentralised finance have been studied mainly in security venues \citep{daian2020flash,qin2021attacking,zhou2023sok,xi2024pomabuster}. In the finance literature, \citet{zouari2026code} study 197 exploit and bridge-attack episodes and report persistent losses of protocol liquidity afterwards. Closed-loop trading between wallets of one party has been proposed as a wash-trading screen for NFTs \citep{serneels2023detecting}, and supervised classifiers have been trained on enforcement cases to detect stock-market manipulation \citep{liu2021detecting}, which requires labelled cases. Spoofing detectors target order-book footprints \citep{tao2022detecting}, while \citet{lee2013microstructure} describe the strategic behaviour and performance of spoofing traders. Fraud and anomaly detection supply the general framework \citep{bolton2002statistical,chandola2009anomaly}, and with few positives, precision-recall curves are more informative than ROC curves on imbalanced data \citep{saito2015precision,davis2006relationship}.
+
+We know of few studies that score a screen on liquidation attacks, or that report how many background accounts the same screen flags on ordinary days. This paper fills that gap with a benchmark of press-alleged episodes, scored against the accounts active in the same hours. Recall is reported as a count of episodes, and the false-alarm load is reported as alarms per day across the venue.
+
+\section{Institutional setting}
+\label{sec:setting}
+
+Hyperliquid runs a perpetual-futures exchange with an on-chain order book on its own layer, HyperCore. A second layer, HyperEVM, hosts the smart contracts that move USDC between the two layers \citep{l2beat2026hyperliquid,circle2026coredeposit}. Accounts fund their trading with USDC, so the exchange has one book per market and one ledger per account, and both are public.
+
+Two routes bring USDC onto the venue. Deposits from Arbitrum pass through a bridge \citep{l2beat2026hyperliquid}. Since 18 November 2025 (the first deposits through it in our ledger data), USDC can also arrive through Circle's CoreDepositWallet \citep{circle2026coredeposit}, an escrow contract that moves USDC between HyperEVM and HyperCore for Cross-Chain Transfer Protocol (CCTP) transfers. A transfer from a shared contract does not identify who controls the receiving account, so the funding tests in Section~\ref{sec:design} treat the deposit channels separately.
+
+A position is liquidated when the account's margin falls below the maintenance level. The liquidation is first executed through the order book, and the liquidation vault (HLP) is the backstop for positions that the book does not absorb \citep{hyperliquid2026hlp}. Auto-deleveraging is a third route: it closes profitable opposite positions against the liquidated one \citep{hyperliquid2026adl}. The route differs from episode to episode, and it is visible in each liquidation fill.
+
+The mechanism gives a manipulator a simple sequence. The attacker opens a large leveraged position in a market thin enough for its own orders to move the price. It pushes the price in the direction of the position, and then withdraws unrealised gains or stops supporting the price, so that the position is liquidated onto the vault or closed by ADL. The cost falls on the vault or on the profitable counterparties that ADL closes. The sequence needs capital that can move between accounts, and a market in which one account's flow is a large share of trading.
+
+Each alleged episode studied here follows part of this sequence, and a liquidation ends it. A manipulation that uses the liquidation rules leaves the same fill records as an ordinary liquidation, so what can separate the two is the set of accounts that take part and the way they were funded and left the market. The venue records these fields publicly. Every fill carries the account's position before the trade, its closed profit and loss, its fee and its order identifier, and liquidation fills are tagged. The ledger lists deposits, withdrawals and transfers with their amounts and times. The first ledger event of an account is therefore a public date, and the age of the account follows from it. On centralised venues, outside researchers typically see trades but not account age or funding paths, which the operator holds internally. The screens here therefore have a counterpart inside such exchanges, but only a public venue lets outsiders score them.
+
+Two practical features of the venue affect the measurement. Markets are listed and delisted by validator vote, as the JELLY episode shows, so a market can end inside the sample. Coins also differ widely in size and depth, so a screen that ranks accounts by size needs a background of the same coin and a background of other coins before its output can be read.
+
+\section{Data, episodes and sources}
+\label{sec:data}
+
+\subsection{Sources and coverage}
+
+Three free sources supply the account-level data. Node-trade and node-fills mirrors on Hugging Face hold the fills of March and August 2025 with both counterparties. Their licence is not stated, and the same files are held in the venue's requester-pays bucket. Hydromancer's Reservoir dataset holds perpetual fills from 18 November 2025 to 17 November 2026, and liquidation fills from 28 July 2025 \citep{hydromancer2026reservoir}. Its licence is CC BY 4.0. The public information API returns per-account fills, historical orders and non-funding ledger updates, at most about 2,000 rows per call, so each account was paged to its full history \citep{hyperliquid2026api}.
+
+The coverage differs by source. Market fills from Reservoir cover twelve months, and the liquidation record covers 15.7 months. The free sources hold executed trades only. Orders and cancellations are in a requester-pays archive, so a bid that is placed and then pulled cannot be followed in full. Each trade appears once under each of its two accounts. The node-trade records list the buyer first, and the side field gives the aggressor's side. Position continuity supports this reading: 77\% of consecutive fills are continuous under it, against 47\% under the other reading. Only the taker side of a fill enters signed flow.
+
+\subsection{Episodes}
+
+Table~\ref{tab:episodes} lists the five episodes. All five episodes are alleged in press or analyst reports. The fifth, XPL on 2 April 2026, was also recovered independently by the liquidation search; the press check was made afterwards. Its seven accounts are labelled from the press and scored in the same way. The labels are allegations, and the episodes are called alleged throughout. Table~\ref{tab:footprints} summarises what each episode looks like in the data.
+
+\begin{table}[tbp]
+\centering
+\caption{Alleged episodes, windows, labels and data}\label{tab:episodes}
+\footnotesize
+\begin{tabular}{@{}L{0.14}L{0.12}L{0.27}L{0.12}L{0.24}@{}}
+\toprule
+Episode & Window (UTC) & Press account & Labelled accounts & Data used \\
+\midrule
+JELLY & 25--26 Mar 2025 & Arkham; The Block. Short passed to the vault; perpetual delisted & 3 named & Node-trade mirror \\
+XPL (Aug) & 26 Aug 2025, 21:50 & The Block; The Defiant. Thin book bought; shorts liquidated & 1 named, 3 unnamed & Node-fills mirror \\
+POPCAT & 12 Nov 2025, 15:51--15:52 & Cointelegraph; The Block. About 19 wallets; bid removed & 27 (liquidation record) & Liquidations and API; background 18--24 Nov \\
+FARTCOIN & 8 Apr 2026, 23:00--\allowbreak 23:52 & BeInCrypto; CoinDesk. Four wallets; 145.24 M token long & 4 & Reservoir \\
+XPL (Apr) & 2 Apr 2026, 21:10 & Arkham, via CoinRemark and CoinEdition; found by the search & 7 & Reservoir and API \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Press accounts are in Section~\ref{sec:sources}. The press dates FARTCOIN 9 April; the fills are 8 April UTC.
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Footprints of the episodes in the data}\label{tab:footprints}
+\footnotesize
+\begin{tabular}{@{}L{0.14}L{0.41}L{0.41}@{}}
+\toprule
+Episode & Build-up & Exit and liquidation \\
+\midrule
+JELLY & Positions passed between ring accounts; 94\% of the short's 4.31 M USD traded with two partners; the longs placed no taker fills in the attack hour & Large short taken by the liquidator sub-vault; perpetual delisted \\
+XPL (Aug) & One large account buying through a thin pre-launch book & Shorts liquidated, as the press reports \\
+POPCAT & 21 of 26 accounts funded within eight minutes; bid walls of 1.4 to 1.9 M USD per order placed 15:24--15:33 UTC & Funds moved out 15:29--15:34 UTC and walls cancelled; ring closed 15:51:48--15:52:16 UTC; vault liquidator took 21.3 M USD at 16:08 \\
+FARTCOIN & Four accounts first seen 16:21--22:48 UTC on 8 April; longs of 33.4 to 39.5 M tokens & Liquidated 23:00--23:52 UTC, mostly through the order book, not through ADL \\
+XPL (Apr) & Seven accounts 0.1 to 1.5 days old, each funded by one USDC deposit; 15.1 M USD bought in the seven days before liquidation & 4.4 M USD withdrawn 20:35:06--20:39:50 UTC; liquidated 21:10:52--21:10:58 UTC, 94\% closed by ADL \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Ring and liquidation times are UTC. The FARTCOIN liquidation route in the press (ADL) differs from the fills (order book), and the fills are used here.
+\end{table}
+
+\subsection{Source verification}
+\label{sec:sources}
+
+All press sources were accessed on 3 December 2026. For each episode, we state what the press reports, which outlets and dates we rely on, which of its numbers we use, and where the data and the press differ.
+
+\textit{JELLY.} Arkham \citep{arkham2025jelly} and The Block \citep{theblock2025jelly} report on 26 March 2025 that one account placed a large short, that the position was passed to the liquidation vault while linked accounts bought the spot token, and that the perpetual was delisted by validator vote. Arkham names three accounts, which we label. The 4.31 M USD traded by the short is measured over 25 March 09:00 to 26 March 16:00 UTC.
+
+\textit{XPL, August 2025.} The Block \citep{theblock2025xpl} and The Defiant \citep{defiant2025xpl} report that a few wallets bought through a thin pre-launch book, that the price rose from about 0.6 to 2.5 within minutes, and that shorts were liquidated. One wallet, 0xb9c0, is named in an X post by the analytics account Lookonchain, as the press reports it. The other three of the four wallets are not named, so only one account is labelled. The scores use fills, not the press price path.
+
+\textit{POPCAT.} Cointelegraph \citep{cointelegraph2025popcat} and The Block \citep{theblock2025popcat} report on 12 November 2025 about 19 funded wallets that built a leveraged long, removed the bid that supported it and were liquidated onto the vault. The public record gives other counts for the same ring. The API history holds 26 candidate accounts, of which 21 were funded with 130k to 178k USD each within eight minutes (14:36 to 14:44 UTC). The liquidation record holds 28 accounts including the vault's liquidator, and 27 once the liquidator is excluded. Of the 26 API candidates, 24 traded on the day, and the POPCAT scores use those 24. We do not know which counting rule the press used, so the labelled set in Table~\ref{tab:episodes} is the liquidation-record cluster of 27.
+
+\textit{FARTCOIN.} BeInCrypto \citep{beincrypto2026fartcoin} and CoinDesk \citep{coindesk2026fartcoin}, on 9 April 2026, report that four wallets built a long of 145.24 M tokens that was liquidated. The BeInCrypto headline gives 3 M USD as the trader's loss, and other reports give about 1.5 M USD to the vault; we keep the two figures separate. BeInCrypto and CoinDesk attribute the token figure to PeckShield, and CoinDesk calls it on-chain data. We did not read a PeckShield source and do not cite it. Our fills show the four positions closed through the order book, with no ADL and bad debt of about 0.26 M USD. We report this discrepancy and use the fills. We identify the four accounts as those whose liquidated longs sum to this figure; CoinDesk names two of them, 0x511c and 0x71c97d, which are among our labels.
+
+\textit{XPL, April 2026.} Arkham's post of 3 April 2026, as relayed by CoinRemark \citep{coinremark2026xpl} and CoinEdition \citep{coinedition2026xpl}, reports seven coordinated accounts that deposited a combined 1.85 M USD, pushed XPL up with leveraged longs, withdrew 4.63 M USD and gained about 2.78 M USD, leaving about 0.6 M USD of losses to the HLP vault. CoinEdition states that no coordination has been confirmed. The liquidation search recovered this episode without using these reports, and we checked them afterwards. Our figures match on the deposits (1.85 M USD) and the bad debt (0.61 M USD). Our 4.40 M USD of withdrawals falls in the two hours before liquidation, against 4.63 M in the report. The 2.78 M USD is net cash out over 30 days, which is a measure of cash flow and not of profit.
+
+\textit{XPL, November 2026.} ChainCatcher reports on 1 November 2026 that the XPL flash crash cost the HLP treasury about 556,000 USD and that 12 wallets withdrew margin in advance \citep{chaincatcher2026xpla}. On 2 November 2026 it reports 16 associated wallets with the same behaviour, and the analysis it quotes, by Quote Markets, finds no direct evidence that these wallets caused the crash \citep{chaincatcher2026xplb}. No manipulation is alleged in either report. Our cluster of 15 accounts is kept as a negative case.
+
+\subsection{Liquidation record and deposit channels}
+
+The liquidation search and the ring screen use the account ages and seven-day ledgers of 5,522 liquidated accounts, which were fetched from the API. Deposits through the CoreDepositWallet and the bridge solver are treated as deposit infrastructure, not as funding, as Section~\ref{sec:design} explains. Appendix A describes the treatment and the pitfalls it avoids.
+
+
+\subsection{Use of generative AI}
+
+A generative AI tool (Claude, Anthropic) was used to support the writing of the manuscript, including language editing, restructuring of text and formatting. The research questions, ideas, study design, screening algorithms and analyses are the author's own, and the author checked the tool's output and takes full responsibility for the content.
+
+
+\FloatBarrier
+
+\section{Screens and evaluation design}
+\label{sec:design}
+
+\subsection{Account-hour screens}
+
+The unit of analysis is the account in one hour. Each event hour is split into 300 bins of 12 seconds, and liquidation and settlement fills are dropped. In an event hour, the labelled accounts are ranked among the accounts the screen scores in that hour (all traders for volume and net; accounts with at least three taker fills for coinc; accounts with at least three active bins for pair). Six screens are compared.
+
+\begin{itemize}
+\item \emph{coinc}: for account $i$, let $x_{i,b}$ be its signed count of taker fills in bin $b$ (buys minus sells), and let $y_{-i,b}$ be the same signed count summed over all other accounts. For a tolerance $\tau\in\{1,5,15\}$ bins, let $S_{i,\tau}=\sum_b x_{i,b}\sum_{|d|\le\tau} y_{-i,b+d}$, with bin indices taken circularly. Each $S_{i,\tau}$ is standardised by the mean and standard deviation of its values over the 300 circular shifts of $x_i$. The statistic is the maximum of the three standardised values. Its p-value is the share of the 300 shifts, the observed alignment included, whose statistic is at least the observed one. Accounts with fewer than three taker fills in the hour are not scored.
+\item \emph{volume}: the notional traded by the account in the hour.
+\item \emph{net}: the absolute net signed notional, $|\sum_b s_{i,b}|$, where $s_{i,b}$ is the buy-minus-sell notional in bin $b$.
+\item \emph{pair}: for accounts with at least three active bins, the largest Pearson correlation between the account's 300-bin series $s_{i,\cdot}$ and that of any other such account.
+\item \emph{concentration}: the largest share of the account's traded value done against a single counterparty, matched on trade identifiers.
+\item \emph{age $\times$ size}: among accounts younger than $D$ days at the start of the window, the accounts ranked by notional traded in the window. Age is the time since the account's first ledger event.
+\end{itemize}
+
+Three measures are reported for each screen. The first is the rank of the best-ranked labelled account, taken in its best event hour. The median rank over the event hours is reported beside it, and it is the conservative figure, because the best rank uses the most favourable hour. The second is the background false-alarm rate: the share of same-coin background hours in which the highest background score is at least the best labelled score. The third is calibration: the share of background accounts with a p-value of at most 0.01, against a nominal 1\%. Background hours are hours of the same coin in which no labelled account trades. There are 53 for JELLY, 58 for XPL in August, 92 for FARTCOIN and 205 for XPL in April (26 March to 3 April 2026). For POPCAT the background is the 168 hours of 18 to 24 November 2025, because the market-wide fills of 12 November are not free, and only the volume and net screens can be scored against it.
+
+Size screens also need a background of other coins, so every account-hour of the 314 coins traded on 24 to 26 March 2025, and of the 325 coins and pairs traded on 26 to 28 August 2025, is scored as well.
+
+Event windows for the age ranks in Table~\ref{tab:age} are 25 March 09:00 to 26 March 16:00 2025 for JELLY, 26 August 18:00 to 27 August 00:00 2025 for XPL in August, 8 April 20:00 to 9 April 00:00 2026 for FARTCOIN and 2 April 09:00 to 21:00 2026 for XPL in April (all UTC). Accounts with at least 10k USD traded in a window are ranked by notional in that window, and their age is measured at the window start.
+
+\subsection{Exchange-wide alarm rule}
+
+The exchange-wide rule works on coin-hours, not on episodes. In each coin-hour whose largest account traded at least 1 million USD, excluding liquidation fills, it flags the two largest accounts if either is younger than $D$ days at the start of the hour. An account that trades before its first ledger event, by up to one hour, has a negative age and counts as young. We evaluate $D=1$, 3, 7 and 14 on 30 days drawn uniformly from 18 November 2025 to 17 November 2026, with numpy seed 20261202. The days 18 November 2025 and 7 to 10 April 2026 are excluded, the latter because they are the FARTCOIN episode. The sample has 3,877 qualifying coin-hours, and ages were fetched for 1,197 top accounts.
+
+The alarm load is the number of coin-hours flagged, which measures how often a reviewer would be asked to look at a new account. It does not measure manipulation. Uncertainty is quantified with 10,000 resamples of the 30 days, drawn with seed 20261203.
+
+\subsection{Liquidation search and ring screen}
+
+An account episode is a run of liquidation fills on one account, one coin and one side, with gaps shorter than 10 minutes and at least 250k USD in total. Episodes are linked into clusters by single linkage on their start times with a 30-minute gap, and a cluster needs at least three accounts. The full liquidation record, from 28 July 2025 to 17 November 2026, gives 1,695 clusters. Removing the vault's liquidator from each cluster leaves nine clusters with fewer than three accounts, so 1,686 clusters remain. A cluster is a case-study candidate when at least three of its accounts are younger than three days and make up at least half of the cluster. Candidates are not labels, because one trader using several new accounts would look the same.
+
+The ring screen is a two-stage rule applied to the 1,686 clusters. Stage 1 uses only the data collected for every cluster, and a cluster passes if any one of three conditions holds. The funder condition holds when one sender that is not a deposit channel funds at least three ring accounts and at least half of the ring, and that sender funds at most 10\% of the distinct accounts in other clusters of the same coin. The young condition holds when at least three ring accounts are younger than three days and make up at least half of the ring. The outflow condition holds when at least half of the ring moves at least 1,000 USD out of its perpetual account in the two hours before liquidation, counting withdrawals, transfers to other addresses (including the HyperEVM bridge address), vault deposits and transfers to the spot balance. The deposit channels are the CoreDepositWallet, the solver of the Relay cross-chain bridge, the system addresses 0x222222 and 0x200000, and any sender of at least 50 distinct accounts. Deposits from these channels are not treated as funding.
+
+Stage 2 uses market fills, which begin on 18 November 2025, so it applies to clusters within the twelve months of market data. Let $T$ be the liquidation time and let $s=+1$ for a long ring and $s=-1$ for a short ring. Each price is a one-minute VWAP that uses only trades strictly before its anchor time. Three conditions must hold together.
+
+\begin{enumerate}
+\item \emph{Share}: in some hour of the 12 hours before liquidation, the ring's taker notional is at least 20\% of the coin's taker notional in that hour.
+\item \emph{Run-up}: with $P_{T-12\mathrm{h}}$ the price 12 hours before liquidation and $P^{*}$ the peak of the one-minute VWAP over $[T-12\mathrm{h},T)$ (its trough for shorts), the run-up $u=s\,(P^{*}/P_{T-12\mathrm{h}}-1)$ is at least 15\%. Run-ups measured with 5- and 15-minute bins are reported as sensitivity checks.
+\item \emph{Reversal}: with $P_{T+6\mathrm{h}}$ the price six hours after liquidation, $r=s\,(P_{T+6\mathrm{h}}/P_{T-12\mathrm{h}}-1)$ and the reversal is $R=1-r/u$. The condition is $R\ge 0.5$, which means that at least half of the run-up is given back by six hours after liquidation.
+\end{enumerate}
+
+Because the reversal uses prices after liquidation, Stage 2 classifies a cluster after the event, so it is not an early warning. The thresholds of Stage 2 were set after examining two positives, FARTCOIN on 8 April 2026 and XPL on 2 April 2026, and three ordinary candidates as negatives: the ZEC short of November 2025, the ETH long of August 2026 and the HYPE short of November 2025. The flags of the two positives are therefore not independent evidence. The other flags are reported as the output of the screen, and a grid of alternative thresholds is reported in Section~\ref{sec:res-ring}.
+
+The outflow gate is defined above, over $[T-2\mathrm{h},T)$. Amounts are reported for each gated cluster in Table~\ref{tab:ring}.
+
+\FloatBarrier
+
+\section{Results}
+\label{sec:results}
+
+Sections~\ref{sec:res-coinc} to~\ref{sec:res-alarm} report Part A, the account-level screens. Sections~\ref{sec:res-cases} and~\ref{sec:res-ring} report Part B, the liquidation record.
+
+\subsection{Timing coincidence fails}\label{sec:res-coinc}
+
+The coincidence test fails on every scored episode. In no event hour does a labelled account rank in the top five (Table~\ref{tab:benchmark}). The best ranks of a labelled account are 6 of 11 for JELLY, 14 of 695 for XPL in August, 180 of 254 for FARTCOIN and 67 of 89 for XPL in April. The median ranks are 14.5, 129, 406.5 and 125.5. In the spike hour of XPL in August (26 August, 21:00 UTC) the label ranks 372 of 468. The pair screen fails in the same way, with best ranks of 14 of 15, 9 of 37, 207 of 222 and 26 of 206.
+
+\begin{table}[tbp]
+\centering
+\caption{Benchmark ranks of the labelled accounts}\label{tab:benchmark}
+\footnotesize
+\begin{tabular}{@{}L{0.14}L{0.10}R{0.13}R{0.11}R{0.24}R{0.18}@{}}
+\toprule
+Episode & Screen & Best rank & Median rank & Event hours with a label in top five & Background false alarm (\%) \\
+\midrule
+JELLY & coinc & 6 of 11 & 14.5 & 0 of 4 & 100 \\
+JELLY & volume & 1 of 52 & 1.0 & 4 of 4 & 0 \\
+JELLY & net & 1 of 52 & 1.0 & 4 of 4 & 0 \\
+JELLY & pair & 14 of 15 & 19.0 & 0 of 3 & 100 \\
+XPL (Aug) & coinc & 14 of 695 & 129.0 & 0 of 11 & 69 \\
+XPL (Aug) & volume & 1 of 126 & 2.0 & 9 of 12 & 0 \\
+XPL (Aug) & net & 1 of 126 & 2.0 & 9 of 12 & 3 \\
+XPL (Aug) & pair & 9 of 37 & 61.0 & 0 of 11 & 83 \\
+FARTCOIN & coinc & 180 of 254 & 406.5 & 0 of 4 & 100 \\
+FARTCOIN & volume & 1 of 1,324 & 2.0 & 4 of 4 & 0 \\
+FARTCOIN & net & 1 of 530 & 1.0 & 4 of 4 & 0 \\
+FARTCOIN & pair & 207 of 222 & 405.5 & 0 of 4 & 100 \\
+XPL (Apr) & coinc & 67 of 89 & 125.5 & 0 of 10 & 100 \\
+XPL (Apr) & volume & 1 of 233 & 1.0 & 8 of 11 & 1 \\
+XPL (Apr) & net & 1 of 233 & 1.0 & 10 of 11 & 1 \\
+XPL (Apr) & pair & 26 of 206 & 80.0 & 0 of 10 & 76 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Best rank is taken in the labelled account's best event hour, and median rank is over event hours. Rank denominators are the accounts that the screen scores in that hour. The background false alarm is the share of same-coin background hours whose highest score is at least the best labelled score. Background hours are 53 for JELLY, 58 for XPL (Aug), 92 for FARTCOIN and 205 for XPL (Apr). POPCAT is not in the table, because its background is a separate week and its ring accounts are compared with the background 99th percentile below.
+\end{table}
+
+The test is also miscalibrated. Between 4.3\% and 10.9\% of background accounts reach p $\le$ 0.01, against a nominal 1\% (Table~\ref{tab:calib}, Figure~\ref{fig:calib}), probably because background accounts are not exchangeable. JELLY's longs placed no taker fills in the attack hour, so a test on taker flow cannot see them.
+
+\begin{table}[tbp]
+\centering
+\caption{Calibration of the coincidence test on background accounts}\label{tab:calib}
+\footnotesize
+\begin{tabular}{@{}L{0.56}R{0.18}R{0.22}@{}}
+\toprule
+Background & Accounts tested & Share with p $\le$ 0.01 (\%) \\
+\midrule
+JELLY (25--26 Mar 2025) & 459 & 6.3 \\
+XPL (26--28 Aug 2025) & 6,519 & 4.3 \\
+FARTCOIN (Apr 2026) & 9,104 & 7.6 \\
+POPCAT (18--24 Nov 2025) & 1,736 & 10.9 \\
+XPL (26 Mar--3 Apr 2026) & 8,017 & 7.7 \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: The nominal rate under the null is 1\%. Background accounts are those active in the same-coin hours in which no labelled account trades.
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{fig3_calibration.png}{\includegraphics[width=0.6\textwidth]{fig3_calibration.png}}{\fbox{figure placeholder}}
+\caption{Share of background accounts with p $\le$ 0.01 for the coincidence test, by episode, against the nominal 1\% level.}\label{fig:calib}
+\end{figure}
+
+\FloatBarrier
+
+\subsection{Volume and net flow rank labelled accounts first in their hours}\label{sec:res-size}
+
+Volume and net flow rank a labelled account first in its best event hour in all four scored episodes, with median ranks of 1 or 2 (Table~\ref{tab:benchmark}). The same-coin background false-alarm rate for volume is 0\% in JELLY, XPL in August and FARTCOIN, and 1.0\% in XPL in April, which is two background hours out of 205. For net flow it is 0\% in JELLY and FARTCOIN, 3\% in XPL in August and 1.0\% in XPL in April. All 24 POPCAT ring accounts that trade on the event day exceed the 99th percentile of accounts in the background week.
+
+The limit shows in the wider background. Across all coins on 24 to 26 March 2025 and 26 to 28 August 2025, a net flow as large as the JELLY short's, 4.1 M USD in an hour, occurs about 92 times a day, mostly on BTC, ETH and SOL. Requiring also a share of 0.47 of the coin's volume removes all of them. The exchange-wide load of a size rule is reported in Section~\ref{sec:res-alarm}.
+
+\subsection{Counterparty concentration isolates JELLY only}\label{sec:res-cp}
+
+The JELLY short, 0xde9593, traded 4.31 M USD in the window 25 March 09:00 to 26 March 16:00 UTC. Of that value, 94\% (4.06 M USD) was done against two partners, 0x20e8fd and 0x67fe6f. These two pairs rank first and second among the pairs with more than 100k USD traded, with shares of 0.50 and 0.45, and the third pair has a share of 0.18. The statistic does not isolate the XPL ring of April, whose seven accounts have largest counterparty shares of 13\% to 22\% and trade with no other ring account. Counterparty concentration separates the JELLY ring from the background and does not separate the other episodes.
+
+\subsection{Account age and size}\label{sec:res-age}
+
+Age combined with size places a labelled account first among the younger accounts at three days in all four scored episodes (Table~\ref{tab:age}). At fourteen days the three JELLY labels rank first to third, the oldest 9.8 days old at the window start. The XPL label in August is 2.5 days old at the window start, so it misses the one-day threshold and ranks first from three days on. Six of the seven XPL April accounts are ranked among the younger accounts at three days. The rule was formed after the JELLY, XPL in August and FARTCOIN episodes were examined. The XPL April episode was found by a search that applies the same age condition, so it is not an independent test.
+
+\begin{table}[tbp]
+\centering
+\caption{Ranks of labelled accounts among accounts younger than D days}\label{tab:age}
+\footnotesize
+\begin{tabular}{@{}L{0.35}R{0.13}R{0.09}R{0.13}L{0.23}@{}}
+\toprule
+Episode (window, UTC) & Accounts in window & D (days) & Younger than D & Ranks of labelled accounts \\
+\midrule
+JELLY (25 Mar 09:00--26 Mar 16:00) & 56 & 1 & 1 & 1 (1 of 3) \\
+JELLY & 56 & 3 & 2 & 1 (1 of 3) \\
+JELLY & 56 & 7 & 5 & 1, 2 (2 of 3) \\
+JELLY & 56 & 14 & 10 & 1, 2, 3 (3 of 3) \\
+XPL (Aug) (26 Aug 18:00--27 Aug 00:00) & 717 & 1 & 30 & None (label 2.5 days old) \\
+XPL (Aug) & 717 & 3 & 42 & 1 (1 of 1) \\
+XPL (Aug) & 717 & 7 & 77 & 1 (1 of 1) \\
+XPL (Aug) & 717 & 14 & 89 & 1 (1 of 1) \\
+FARTCOIN (8 Apr 20:00--9 Apr 00:00) & 2,487 & 1 & 56 & 1, 2, 3, 4 (4 of 4) \\
+FARTCOIN & 2,487 & 3 & 116 & 1, 2, 3, 5 (4 of 4) \\
+FARTCOIN & 2,487 & 7 & 193 & 1, 2, 3, 5 (4 of 4) \\
+FARTCOIN & 2,487 & 14 & 299 & 1, 2, 3, 5 (4 of 4) \\
+XPL (Apr) (2 Apr 09:00--21:00) & 426 & 1 & 10 & 1--6 (6 of 7) \\
+XPL (Apr) & 426 & 3 & 16 & 1, 2, 3, 4, 5, 7 (6 of 7) \\
+XPL (Apr) & 426 & 7 & 17 & 1, 2, 3, 4, 5, 7 (6 of 7) \\
+XPL (Apr) & 426 & 14 & 26 & 1, 2, 3, 5, 6, 8 (6 of 7) \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Accounts are ranked by notional traded in the window, among accounts with at least 10k USD traded. Ages are measured at the window start. Ranks are among accounts younger than D, and the count of labelled accounts found is in brackets.
+\end{table}
+
+\FloatBarrier
+
+\subsection{Alarm load across the exchange}\label{sec:res-alarm}
+
+At D = 3 days the exchange-wide rule raises 148 alarm coin-hours in the 30 sampled days, which is 3.8\% of the 3,877 qualifying coin-hours. That is 4.9 coin-hour alarms a day, involving 2.5 distinct accounts a day, as defined in the note to Table~\ref{tab:alarm} (95\% day-bootstrap interval 3.4 to 6.7 coin-hour alarms a day). A size-only rule at the same 1 M USD threshold alarms every qualifying coin-hour, which is 129 a day, so the age condition reduces the load by a factor of about 26 at D = 3 (Table~\ref{tab:alarm}, Figure~\ref{fig:alarm}).
+
+Recall by episode is 3 of 4 at D = 1, because the XPL August label fires only from D = 3, and 4 of 4 at D = 3, 7 and 14. For 4 of 4 the one-sided 95\% Clopper--Pearson lower bound is 0.47. This is an episode count, not an estimate of a detection rate. The JELLY label 0x20e8fd is in the top two in the attack hour, and the short 0xde9593 fires only at D = 14. JELLY has a single qualifying coin-hour, and its firing account 0x20e8fd is first seen 25 minutes into the hour (negative age). Three of the four FARTCOIN labels fire at every D, and the fourth, 0x71c97d, is never in the top two. The FARTCOIN alarms at 20:00, 21:00 and 22:00 UTC on 8 April fall before the 23:00 liquidation, inside the 12-hour run-up in which the price rose 18.9\%. The XPL April ring fires in five coin-hours, through four of its seven accounts, from 1 April 14:00 UTC, about 31 hours before liquidation, at every D. No other XPL coin-hour alarms in the nine days from 26 March to 3 April.
+
+\begin{table}[tbp]
+\centering
+\caption{Alarm load of the exchange-wide rule over 30 random days}\label{tab:alarm}
+\footnotesize
+\begin{tabular}{@{}L{0.22}R{0.12}R{0.10}R{0.10}R{0.10}R{0.10}R{0.15}@{}}
+\toprule
+Threshold (M USD) / row & Qualifying coin-hours a day & Alarms a day, D = 1 & D = 3 & D = 7 & D = 14 & Distinct accounts a day, D = 3 \\
+\midrule
+0.5 & 187.6 & 2.6 & 5.6 & 10.6 & 16.6 & 2.6 \\
+1.0 & 129.2 & 2.3 & 4.9 & 9.1 & 14.2 & 2.5 \\
+1.0, 95\% bootstrap & (117.9--140.1) & (1.3--3.4) & (3.4--6.7) & (6.6--12.4) & (11.1--17.8) & -- \\
+2.0 & 88.0 & 1.7 & 3.7 & 7.1 & 10.6 & 2.1 \\
+5.0 & 48.8 & 1.0 & 2.0 & 4.3 & 6.5 & 1.1 \\
+1.0, size only (no age test) & 129.2 & 129.2 & 129.2 & 129.2 & 129.2 & n/a \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: The rule flags the two largest accounts of each coin-hour whose largest account traded at least the threshold, if either is younger than D days. Size only flags every such coin-hour. Distinct accounts counts each account once across the 30 days and divides by 30, so it understates a per-day count; at D = 3 the count of distinct (account, coin, day) triples is 3.1 a day. The 0.5 M row has 519 coin-hours with unknown age, so its alarm counts are lower bounds. The sample is drawn from 18 November 2025 to 17 November 2026 with seed 20261202. It contains 1 April 2026, when two of the 148 alarms at D = 3 are XPL ring hours (14:00 and 15:00 UTC). They are kept, and removing them would change the rate by 0.07 a day.
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{fig2_alarm_load.png}{\includegraphics[width=0.6\textwidth]{fig2_alarm_load.png}}{\fbox{figure placeholder}}
+\caption{Alarm coin-hours per day by D for the top-one-or-two rule and the top-one-only rule. Below each D, the labelled coin-hours that alarm in each episode (JELLY, XPL Aug, FARTCOIN and XPL Apr).}\label{fig:alarm}
+\end{figure}
+
+\FloatBarrier
+
+A 5 M USD threshold cuts the load to 1.0 alarm a day at D = 1 and 2.0 at D = 3, but JELLY then no longer qualifies, since its largest hourly account traded 4.09 M USD. The 30 sampled days include 1 April 2026, when the XPL April ring begins to alarm, but not 2 April, nor any JELLY or XPL August day. An age-only rule with no size condition is not evaluated on them, because ages were fetched only for the top accounts of qualifying coin-hours. On three days of August 2025 (XPL excluded) at D = 3, the top account alone alarms 25 coin-hours a day at a 100k USD floor and 6.2 at 1 M USD, which shows how much the size floor matters.
+
+\subsection{The liquidation record: search and case studies}\label{sec:res-cases}
+
+The liquidation search recovers three of the four press-alleged episodes in its period, without using any press list. It recovers POPCAT (27 young accounts once the vault's liquidator is excluded), three of the four FARTCOIN accounts, since the fourth was liquidated 52 minutes after the others, outside the 30-minute linkage, and XPL in April in full. It does not recover XPL in August, where the press describes purchases that liquidated shorts, because the search looks for young accounts that were themselves liquidated. JELLY precedes the search period. The young filter leaves eight clusters: these three episodes and five candidates, namely XPL (1 November 2026), ZEC (19 November 2025), ETH (14 October 2025), ETH (22 August 2026) and HYPE (26 November 2025).
+
+\begin{table}[tbp]
+\centering
+\caption{Case studies of the candidate clusters: composition and liquidation}\label{tab:cases}
+\footnotesize
+\begin{tabular}{@{}L{0.32}R{0.12}R{0.15}R{0.15}L{0.18}@{}}
+\toprule
+Candidate & Accounts (young) & Liquidated by ring (M USD) & Vault liquidator (M USD) & Absorbed by \\
+\midrule
+XPL long, 2 Apr 2026 & 7 (7) & 17.2 & 0.0 & 94\% ADL, 6\% order book \\
+XPL long, 1 Nov 2026 & 15 (11) & 18.9 & 0.0 & Order book \\
+ZEC short, 19 Nov 2025 & 5 (3) & 63.0 & 0.0 & Order book \\
+ETH long, 22 Aug 2026 & 6 (3) & 8.3 & 0.0 & Order book \\
+ETH long, 14 Oct 2025 & 8 (4) & 13.1 & 0.0 & Not available (API only) \\
+HYPE short, 26 Nov 2025 & 7 (7) & 2.1 & 0.0 & Order book \\
+FARTCOIN long, 8 Apr 2026 & 3 (3) & 23.4 & 0.0 & Order book \\
+POPCAT long, 12 Nov 2025 & 27 (27) & 36.4 & 21.3 & Vault liquidator \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Accounts are those in the cluster after the vault's liquidator is removed. The FARTCOIN ring of three accounts is the search cluster, and the fourth labelled account is linked outside the window. ADL: auto-deleveraging.
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Case studies of the candidate clusters: economics and price}\label{tab:econ}
+\footnotesize
+\begin{tabular}{@{}L{0.26}R{0.12}R{0.14}R{0.12}R{0.16}R{0.12}@{}}
+\toprule
+Candidate & Ring PnL (M USD) & Net cash out, 30 d (M USD) & Bad debt (M USD) & Price T$-$12 h to T (max, \%) & Price T$-$12 h to T+6 h (\%) \\
+\midrule
+XPL long, 2 Apr 2026 & +2.18 & +2.78 & 0.61 & +39.4 (+47.7) & +5.0 \\
+XPL long, 1 Nov 2026 & $-$0.69 & $-$1.58 & 0.00 & +3.8 (+6.7) & $-$7.8 \\
+ZEC short, 19 Nov 2025 & $-$4.77 & $-$12.36 & 0.00 & +8.2 (+8.2) & +13.0 \\
+ETH long, 22 Aug 2026 & $-$0.27 & +0.15 & 0.00 & +2.5 (+5.1) & $-$0.5 \\
+ETH long, 14 Oct 2025 (API) & $-$1.21 & $-$10.34 & 0.00 & n/a & n/a \\
+HYPE short, 26 Nov 2025 & $-$0.38 & $-$0.63 & 0.00 & +1.2 (+1.9) & +4.2 \\
+FARTCOIN long, 8 Apr 2026 & $-$2.15 & $-$2.16 & 0.26 & +18.9 (+23.7) & $-$12.3 \\
+POPCAT long, 12 Nov 2025 (API) & $-$3.34 & $-$4.10 & 0.00 & n/a & n/a \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Ring PnL and net cash out cover the 30 days before liquidation. Net cash out is withdrawals and transfers out minus deposits and transfers in, so a positive value means the ring took out more than it put in. Bad debt is negative equity left after liquidation. Price changes are for the coin and are not signed by the ring's direction. The figure in parentheses is the largest change within the 12 hours. The ETH cluster of October 2025 and POPCAT predate or sit outside the market fills, so their prices are not available.
+\end{table}
+
+\FloatBarrier
+
+The XPL cluster of 2 April 2026 is the strongest case in the search. Its seven accounts were 0.1 to 1.5 days old at liquidation, and each received one USDC deposit of 230k to 300k USD, 1.85 M USD in all. The ring bought 15.1 M USD of XPL in the seven days before liquidation, about 94\% of it as taker buying. In the hour from 17:10 UTC it made 39\% of taker flow. Over the 12 hours before liquidation its pooled share of taker notional was 13.0\%, and the price rose 39\% over those hours. Between 20:35:06 and 20:39:50 UTC the accounts withdrew 4.4 M USD, 31 to 36 minutes before they were liquidated together within six seconds.
+
+Of the liquidated size, 94\% was closed by ADL against profitable shorts, and the accounts ended with equity of $-$0.61 M USD. Net cash out over the 30 days before liquidation was 2.78 M USD. Six hours after liquidation the price was 5\% above its level 12 hours earlier (Figure~\ref{fig:xpl}). The withdrawals are consistent with a reduction in the equity that absorbed the loss, but no margin trace tests this. CoinEdition states that no coordination has been confirmed (Section~\ref{sec:sources}), so it remains a press-alleged case that these data do not confirm as manipulation. Ring PnL is positive only in this episode (+2.18 M USD); it is negative in FARTCOIN ($-$2.15 M) and POPCAT ($-$3.34 M), so the profit channel is observed in one of the five episodes.
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{fig1_xpl_timeline.png}{\includegraphics[width=\textwidth]{fig1_xpl_timeline.png}}{\fbox{figure placeholder}}
+\caption{XPL long of 2 April 2026. The price is a one-minute volume-weighted average price (VWAP) of taker trades. The cumulative buying is measured from 26 March, seven days before liquidation, so the lower panel does not start at zero at 06:00. The lower panel shows the ring's cumulative taker buying. The withdrawals (20:35:06 to 20:39:50 UTC) and the liquidation (21:10:52 to 21:10:58 UTC) are marked. Times are UTC.}\label{fig:xpl}
+\end{figure}
+
+\FloatBarrier
+
+The XPL cluster of 1 November 2026 is coordinated but did not extract cash. Thirteen of its fifteen accounts deposited through the standard route and built 22.5 M USD of longs. Their pooled 12-hour share was 36.6\%, and the coin then fell 10.6\% over the four-hour bar while BTC rose 0.2\%. The ring lost 0.69 M USD and put in 1.58 M USD more than it took out. We read it as one operator's failed long, not a successful manipulation.
+
+The ZEC cluster of 19 November 2025 is a short held by five accounts, one of which, 13 days old, deposited 13.1 M USD and funded three of the other four. The ring lost 4.8 M USD in a rally that BTC also had, which points to one trader using several accounts. The ETH cluster of 22 August 2026 and the HYPE cluster hold a few percent of taker flow at most and lose money. The ETH cluster of 14 October 2025 predates the market data. None of these four clusters shows the extraction seen in XPL in April, since their net cash out is small or negative.
+
+\subsection{Ring-level screen}\label{sec:res-ring}
+
+Stage 1 passes 14 of the 1,686 clusters: four through the funder condition, eight through the young condition and four through the outflow condition, with some overlap. Five of the 14 predate the market data (four ETH clusters from October 2025 and POPCAT), so Stage 2 never tests them. Of the other nine, three pass all Stage 2 conditions: the two calibration cases, FARTCOIN on 8 April 2026 and XPL on 2 April 2026, and FARTCOIN on 22 August 2026 at 18:03 UTC, the one new flag. Outside the calibration cases, the screen flags one of seven Stage 2 evaluations, and one of the 1,686 clusters overall.
+
+\begin{table}[tbp]
+\centering
+\caption{Ring-level screen: Stage 2 values for the clusters with market coverage}\label{tab:ring}
+\footnotesize
+\begin{tabular}{@{}L{0.20}L{0.12}R{0.08}R{0.09}R{0.22}R{0.10}C{0.05}@{}}
+\toprule
+Cluster & Stage 1 gate & Max hourly share (\%) & Pooled 12 h share (\%) & Peak run-up, 1/5/15 min bins (\%) & Reversal $R$ & Flag \\
+\midrule
+FARTCOIN long, 8 Apr 2026 (calibration) & young & 32.2 & 24.5 & 23.7 / 22.9 / 21.6 & 1.52 & yes \\
+XPL long, 2 Apr 2026 (calibration) & young, outflow & 39.0 & 13.0 & 47.7 / 43.3 / 41.4 & 0.90 & yes \\
+FARTCOIN long, 22 Aug 2026 (new) & outflow & 48.0 & 15.0 & 17.0 / 15.9 / 14.8 & 1.38 & yes \\
+XPL long, 1 Nov 2026 & young & 48.1 & 36.6 & 6.7 / 6.3 / 5.5 & 2.16 & no \\
+ZEC short, 19 Nov 2025 & funder, young & 35.1 & 12.1 & 1.0 / 0.7 / 0.5 & 13.9 & no \\
+HYPE short, 26 Nov 2025 & young & 3.4 & 0.9 & 3.7 / 3.6 / 3.4 & 2.15 & no \\
+ETH long, 22 Aug 2026 & young & 1.5 & 0.4 & 5.1 / 5.0 / 4.9 & 1.09 & no \\
+ETH short, 3 Feb 2026 & outflow & 2.7 & 0.6 & 8.7 / 8.6 / 8.3 & 0.76 & no \\
+BTC long, 25 Aug 2026 & outflow & 3.2 & 0.8 & 2.8 / 2.5 / 2.4 & 0.88 & no \\
+XRP long, 22 Aug 2026, 05:09 (not gated) & none & 15.8 & 6.4 & 20.4 / 19.8 / 17.6 & 0.71 & no \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Max hourly share is the largest one-hour ratio of ring to coin taker notional in the 12 hours before liquidation; pooled share is the same ratio over the 12 hours. Reversal $R=1-r/u$ is defined in Section~\ref{sec:design}. The flag requires a max hourly share of at least 20\%, a run-up of at least 15\% and $R\ge 0.5$. Stage 1 gates: young is at least three accounts under three days old and half the ring; funder is a non-channel sender funding at least three ring accounts and half the ring; outflow is half the ring moving at least 1,000 USD out of the perpetual account in two hours. Outflows passing the gate are 3.79 M USD (FARTCOIN, 22 Aug), 4.40 M USD (XPL, 2 Apr), 189k USD (ETH, 3 Feb) and 27k USD (BTC, 25 Aug). The XRP cluster fails Stage 1 and is shown for comparison. The ADL share of liquidations is 94\% for XPL (2 Apr) and zero for the other clusters with market coverage. Peak run-up is the peak of the one-minute VWAP over $[T-12\mathrm{h},T)$, signed by ring direction. The gate is permissive: it passes the BTC cluster on 27k USD.
+\end{table}
+
+\begin{figure}[tbp]
+\centering
+\IfFileExists{fig4_ring_screen.png}{\includegraphics[width=0.6\textwidth]{fig4_ring_screen.png}}{\fbox{figure placeholder}}
+\caption{Stage 2 values for the nine gated clusters with market coverage (vermilion diamonds: flagged; blue circles: not flagged) and the 21 ungated clusters with market coverage (grey circles). The horizontal axis is the maximum hourly share of ring taker notional and the vertical axis is the 12-hour run-up. The solid vertical line marks the 20\% share threshold and the dashed horizontal line the 15\% run-up threshold. The three flagged clusters pass all Stage 2 conditions.}\label{fig:ring}
+\end{figure}
+
+\FloatBarrier
+
+The calibration cases reproduce, as expected, because their thresholds were set on them. XPL on 2 April is flagged in all 60 cells of a grid of alternative settings (share and run-up thresholds of 10\% to 30\%, reversal thresholds of 0.3 to 0.7). FARTCOIN on 8 April is flagged in 45 cells, losing those with a 30\% run-up threshold, and FARTCOIN on 22 August in 30, losing those with run-up thresholds of 20\% or more. No other cluster is flagged in any cell.
+
+The new flag is weak evidence. Its run-up passes 15\% only with 1- and 5-minute bins (17.0\% and 15.9\%). Its 48.0\% hourly share falls in a thin hour with 1.2 M USD of taker flow, and the ring bought only 25k USD in the last 30 minutes. Its liquidations went through the order book, with no ADL and no bad debt. The flag therefore rests on the outflow condition: six accounts sent 3.79 M USD to the system address 0x200000, probably the HyperEVM bridge, shortly before liquidation, so we treat the cluster as a lead for a case study.
+
+The near misses are informative. XPL on 1 November 2026 passes Stage 1, but its run-up is 6.7\%. The XRP cluster of 22 August 2026 fails Stage 1, and its maximum hourly share of 15.8\% is below the 20\% threshold. Stage 2 is ex post, since its reversal uses prices after liquidation, and with two calibration positives its recall cannot be measured. It is a triage rule for choosing cases to study, not a validated detector.
+
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the account-level results suggest}
+
+The age-and-size rule draws on features that the venue exposes and that the mechanism needs. A liquidation attack needs capital in accounts without history and a position large enough to move a thin book. Age comes from the first ledger event and size from the position in a coin, and the rule combines the two. It has a cost, however. At three days it raises about five coin-hour alarms a day, involving about 2.5 distinct accounts. Raising the threshold to fourteen days adds no episodes in this sample but raises the load, and at one day the rule misses the XPL episode of August 2025, so the threshold has a visible cost on recall.
+
+The timing-coincidence test fails for a reason the design explains. It looks for coordinated bursts of taker flow, and the JELLY longs built their positions with no taker fills for the test to see. Where taker flow does matter, as in XPL in August, the best labelled account ranks 14th of 695 and the spike-hour label ranks 372nd of 468. A timing statistic answers a question about coordination, while a liquidation attack is defined by its funding and its outcome. Counterparty concentration makes the same point: it isolates the JELLY ring and does not help for the other episodes. A screen built on one feature will miss attacks with a different structure, which argues for combining features in a single evaluation. We do not do that here.
+
+\subsection{Implications for venues}
+
+The evidence suggests candidates for testing, and it does not establish settled designs. None of the candidates below is evaluated in this paper.
+
+An open-interest limit for accounts without history would bound the position that any new account can take in a thin coin. The cost of such a cap falls on the new large accounts that the age rule flags, of which there are about 2.5 distinct accounts a day in the sample. That cost is not weighed here.
+
+A withdrawal review for accounts that are close to liquidation and hold large unrealised gains would address the pattern of the April XPL episode, in which seven accounts withdrew 4.4 M USD 31 to 36 minutes before their positions were liquidated. The withdrawals are consistent with a reduction in the equity that absorbed the loss, but the data contain no margin trace that would confirm the mechanism. A venue could hold such withdrawals for review, or check them against the account's open risk.
+
+The ADL ranking decides which traders absorb a closure they did not cause. In the April XPL episode 94\% of the liquidation was closed through ADL against profitable shorts, and the liquidated accounts left 0.61 M USD of bad debt. The ADL literature treats the mechanism as loss socialisation and risk control \citep{chitra2025autodeleveraging,chitra2026autodeleveraging,campbell2026risk}. A venue could test how its ranking responds to attack scenarios.
+
+\subsection{Implications for surveillance on centralised venues}
+
+Centralised exchanges do not publish account ledgers, so the screens cannot be copied directly. Their operators do hold account opening, identity checks, deposits, withdrawals and transfers between accounts, so the analogue of account age, the time since verified onboarding, is available to them. The false-alarm arithmetic carries over. A surveillance team should state how many alerts per day a screen produces across the venue and compare that count with its review capacity.
+
+\subsection{Limitations}
+
+The benchmark is small. Four episodes can be scored at the account level, and POPCAT can be described but not ranked. Recall is therefore a count of episodes. Results from so few episodes should not be read as detection rates.
+
+The labels are allegations. They come from press and analyst reports, and some labelled accounts may be ordinary traders caught in a move. The background may also contain manipulation that no source has reported, so background accounts are not known to be free of manipulation.
+
+The thresholds were set while looking at the reference cases. The age-and-size rule was formed after the JELLY, XPL-in-August and FARTCOIN episodes were examined, and the XPL episode of April was found by a search that uses the same age condition. The ring screen's thresholds were set on two positives and three ordinary negatives, after eight case studies had been examined. The thirty sampled days check the false-alarm load on ordinary days, but they do not provide an out-of-sample check of the threshold choice. The two calibration flags of the ring screen are therefore not independent evidence of its accuracy.
+
+The sample periods differ. The labelled episodes run from March 2025 to April 2026, and the alarm sample runs from November 2025 to November 2026, so they overlap only in April 2026. The CoreDepositWallet route, available from 18 November 2025, changes how accounts are created and funded, so account age means something different before and after that date. The alarm sample also includes 1 April 2026, when the XPL ring alarmed.
+
+Attackers can adapt. Aged or purchased accounts would defeat an age rule, so the rule raises the cost of an attack without ruling it out. The data cannot separate one trader operating many accounts from coordinated accounts, and both would look alike here. The data include no venue-side records, such as know-your-customer files or internal account links, so common control is inferred only from public funding. The shared-funder links that survive the deposit-channel treatment therefore rest on funders whose ultimate sources are not known, and some of those funders may be exchange hot wallets rather than individuals.
+
+The second stage of the ring screen uses prices after the event, including a reversal measured six hours after liquidation. It can confirm a cluster after the fact and support a retrospective review, but it cannot run as a real-time alarm in its present form.
+
+The study uses one venue, whose margin, fee, liquidation and ADL rules are specific to it. The 2025 node data come from Hugging Face mirrors whose licence is not stated, although the same files are held in the venue's requester-pays bucket, and a reader who relies on the mirrors should check the terms before redistributing them. Finally, liquidation-mechanism attacks are brief, while the pump-and-dump schemes that dominate the crypto literature build positions over longer periods and rely on promotion. The age-and-size rule may not detect that footprint.
+
+\FloatBarrier
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+The question was which label-free screens rank the accounts behind alleged attacks on the liquidation mechanism of a perpetual-futures exchange, and what alarm load they would impose. On Hyperliquid the timing-coincidence test ranks no labelled account in the top five of an event hour and rejects 4--11\% of background accounts at the 1\% level. An age-and-size rule fires on all four episodes that can be scored at the account level, at a three-day threshold, with about five coin-hour alarms a day across the exchange against 129 for size alone. A two-stage ring screen over 1,686 liquidation clusters recovers three press-alleged episodes in the search, and it flags its two calibration cases and one further cluster.
+
+The contribution is a benchmark for evaluation, not a detector that can be deployed unchanged. The labels are allegations, the sample is small, and the thresholds were set on the cases they are tested against. A screen should therefore be judged on the alarm load it places on the whole venue, as well as on the episodes it catches. The paper also records pitfalls that any study of public account data must handle, which Appendix A sets out.
+
+Further work should extend the benchmark with episodes identified from records rather than from the press. A second transparent venue would show whether the age rule transfers, and a real-time version of the ring screen that does not depend on post-event prices would remove the main limitation of Stage 2.
+
+\FloatBarrier
+
+
+\section*{Data availability}
+
+The code and the derived tables are available in a public repository  (address withheld for double-anonymised review and given on the title page), in the folders experiments/hyperliquid and results/hyperliquid. The raw data come from public sources. The Hydromancer Reservoir dataset is licensed under CC BY 4.0. The Hyperliquid public information API supplied the account-level fills, orders and ledger updates. The node-data mirrors on Hugging Face supply the 2025 episodes, whose licence is not stated. The same files are also held in the venue's requester-pays bucket.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial or not-for-profit sectors.
+
+\section*{Declaration of competing interest}
+
+The author has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+
+
+\section*{Declaration of generative AI and AI-assisted technologies in the writing process}
+
+During the preparation of this work the author used Claude (Anthropic) to support the writing, including language editing, restructuring of text and formatting of the manuscript. The research questions, ideas, study design, screening algorithms, analyses and conclusions are the author's own. After using this tool, the author reviewed and edited the content as needed and takes full responsibility for the content of the published article.
+
+\appendix
+\section{Pitfalls of public account data}
+\label{sec:appendix}
+
+Per-account histories from the public API understate active accounts. The understatement occurs at the cap of 10,000 fills and well below it. For one XPL account the API returned 1,177 buy fills worth 0.59 M USD, while Reservoir records 4,912 trades worth 1.96 M USD for the same account. For XPL on 2 April the API shows no build-up before liquidation for five of the seven accounts, although the market-wide fills show it. Build-up features are therefore taken from market-wide fills whenever those cover the window.
+
+The price used at a liquidation timestamp must come only from earlier trades. The minute that contains a liquidation already holds the liquidation and deleveraging fills. For XPL on 2 April the price at the liquidation time is 0.134 using trades strictly before it, and 0.152 when the minute is included. The measured run-up depends on which is used, so the price window must end before the liquidation.
+
+Deposit infrastructure can look like a common funder. The address 0x6b9e77 is Circle's CoreDepositWallet, a proxy contract on HyperEVM with more than 2.5 million transactions. It forwards each USDC credit to the depositing user about 0.4 seconds later, at about 1,000 transfers a day, and its own balance is near zero, at 7.8k USD. It funds 571 of the 5,522 liquidated accounts with known ledgers. The second-largest sender, 0xf70da9, is the solver of the Relay cross-chain bridge. Three more senders, 0xa822a9, 0x8dafbe and 0x574baf, each send to 100 to 300 liquidated accounts. They are plain accounts and are probably exchange hot wallets. A transfer from any of these is a deposit, not funding by an identifiable party.
+
+Treated as funders, these senders make the funder condition pass 38 clusters, 21 of them through the CoreDepositWallet, and they suggest links among five rings. Treated as deposit channels, as in the ring screen, the funder condition passes four clusters. The shared-funder links among the five rings are therefore not evidence of common control. The low base rates by coin probably reflect how users of each coin deposit, rather than common control, but we did not test this. Tracing each deposit to its source chain would need the CCTP transfers, which we did not analyse.
+
+
+
+\begin{thebibliography}{62}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Techreport
+\bibitem[{Ackerer et~al.(2024)Ackerer, Hugonnier and
+  Jermann}]{ackerer2024perpetual}
+\bibinfo{author}{Ackerer, D.}, \bibinfo{author}{Hugonnier, J.},
+  \bibinfo{author}{Jermann, U.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Perpetual Futures Pricing}.
+\newblock \bibinfo{type}{NBER Working Paper} \bibinfo{number}{32936}. National
+  Bureau of Economic Research.
+\newblock \DOIprefix\doi{10.3386/w32936}.
+%Type = Misc
+\bibitem[{Albers et~al.(2026)Albers, Cucuringu, Howison and
+  Shestopaloff}]{albers2026open}
+\bibinfo{author}{Albers, J.}, \bibinfo{author}{Cucuringu, M.},
+  \bibinfo{author}{Howison, S.}, \bibinfo{author}{Shestopaloff, A.Y.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{An Open Book: Level 4 Order Book Data from the
+  Hyperliquid Exchange}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.6465720},
+  \DOIprefix\doi{10.2139/ssrn.6465720}.
+%Type = Article
+\bibitem[{Alexander et~al.(2020)Alexander, Choi, Park and
+  Sohn}]{alexander2020bitmex}
+\bibinfo{author}{Alexander, C.}, \bibinfo{author}{Choi, J.},
+  \bibinfo{author}{Park, H.}, \bibinfo{author}{Sohn, S.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{{BitMEX} bitcoin derivatives: Price discovery,
+  informational efficiency, and hedging effectiveness}}.
+\newblock \bibinfo{journal}{Journal of Futures Markets} \bibinfo{volume}{40},
+  \bibinfo{pages}{23--43}.
+\newblock \DOIprefix\doi{10.1002/fut.22050}.
+%Type = Article
+\bibitem[{Alexander and Heck(2020)}]{alexander2020price}
+\bibinfo{author}{Alexander, C.}, \bibinfo{author}{Heck, D.F.},
+  \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{Price discovery in {Bitcoin}: The impact of
+  unregulated markets}.
+\newblock \bibinfo{journal}{Journal of Financial Stability}
+  \bibinfo{volume}{50}, \bibinfo{pages}{100776}.
+\newblock \DOIprefix\doi{10.1016/j.jfs.2020.100776}.
+%Type = Article
+\bibitem[{Allen and Gale(1992)}]{allen1992stock}
+\bibinfo{author}{Allen, F.}, \bibinfo{author}{Gale, D.}, \bibinfo{year}{1992}.
+\newblock \bibinfo{title}{{Stock-Price Manipulation}}.
+\newblock \bibinfo{journal}{Review of Financial Studies} \bibinfo{volume}{5},
+  \bibinfo{pages}{503--529}.
+\newblock \DOIprefix\doi{10.1093/rfs/5.3.503}.
+%Type = Article
+\bibitem[{Aloosh and Li(2024)}]{aloosh2024direct}
+\bibinfo{author}{Aloosh, A.}, \bibinfo{author}{Li, J.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Direct Evidence of Bitcoin Wash Trading}}.
+\newblock \bibinfo{journal}{Management Science} \bibinfo{volume}{70},
+  \bibinfo{pages}{8875--8921}.
+\newblock \DOIprefix\doi{10.1287/mnsc.2021.01448}.
+%Type = Article
+\bibitem[{Ardia and Bluteau(2024)}]{ardia2024twitter}
+\bibinfo{author}{Ardia, D.}, \bibinfo{author}{Bluteau, K.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Twitter and cryptocurrency pump-and-dumps}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{95}, \bibinfo{pages}{103479}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2024.103479}.
+%Type = Misc
+\bibitem[{{Arkham Research}(2025)}]{arkham2025jelly}
+\bibinfo{author}{{Arkham Research}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{JELLYJELLY} exploit on {Hyperliquid}}.
+\newblock
+  \bibinfo{howpublished}{\url{https://info.arkm.com/research/jellyjelly-exploit-on-hyperliquid}}.
+\newblock \bibinfo{note}{Published 26 March 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{BeInCrypto}(2026)}]{beincrypto2026fartcoin}
+\bibinfo{author}{{BeInCrypto}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Fartcoin whale liquidated for \$3 million on
+  {Hyperliquid} after suspected manipulation play}.
+\newblock
+  \bibinfo{howpublished}{\url{https://beincrypto.com/fartcoin-hyperliquid-manipulation-hlp-loss/}}.
+\newblock \bibinfo{note}{Published 9 April 2026. Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Bolton and Hand(2002)}]{bolton2002statistical}
+\bibinfo{author}{Bolton, R.J.}, \bibinfo{author}{Hand, D.J.},
+  \bibinfo{year}{2002}.
+\newblock \bibinfo{title}{{Statistical Fraud Detection: A Review}}.
+\newblock \bibinfo{journal}{Statistical Science} \bibinfo{volume}{17},
+  \bibinfo{pages}{235--255}.
+\newblock \DOIprefix\doi{10.1214/ss/1042727940}.
+%Type = Article
+\bibitem[{BRUNNERMEIER and PEDERSEN(2005)}]{brunnermeier2005predatory}
+\bibinfo{author}{BRUNNERMEIER, M.K.}, \bibinfo{author}{PEDERSEN, L.H.},
+  \bibinfo{year}{2005}.
+\newblock \bibinfo{title}{{Predatory Trading}}.
+\newblock \bibinfo{journal}{The Journal of Finance} \bibinfo{volume}{60},
+  \bibinfo{pages}{1825--1863}.
+\newblock \DOIprefix\doi{10.1111/j.1540-6261.2005.00781.x}.
+%Type = Misc
+\bibitem[{Campbell et~al.(2026)Campbell, Hey, Moallemi and
+  Nutz}]{campbell2026risk}
+\bibinfo{author}{Campbell, S.}, \bibinfo{author}{Hey, N.},
+  \bibinfo{author}{Moallemi, C.C.}, \bibinfo{author}{Nutz, M.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Risk-based auto-deleveraging}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2603.15963}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2603.15963}.
+%Type = Misc
+\bibitem[{{ChainCatcher}(2026a)}]{chaincatcher2026xpla}
+\bibinfo{author}{{ChainCatcher}}, \bibinfo{year}{2026}a.
+\newblock \bibinfo{title}{Data: {XPL} flash crash caused {Hyperliquid} {HLP}
+  treasury to lose approximately 556,000 {USD}, 12 wallets withdrew margin in
+  advance}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.chaincatcher.com/en/article/2300787}}.
+\newblock \bibinfo{note}{Published 1 November 2026. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{ChainCatcher}(2026b)}]{chaincatcher2026xplb}
+\bibinfo{author}{{ChainCatcher}}, \bibinfo{year}{2026}b.
+\newblock \bibinfo{title}{{XPL} flash crash investigation: 16 associated
+  wallets withdrew margin in advance}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.chaincatcher.com/en/article/2300887}}.
+\newblock \bibinfo{note}{Analysis by Quote Markets. Published 2 November 2026.
+  Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Chandola et~al.(2009)Chandola, Banerjee and
+  Kumar}]{chandola2009anomaly}
+\bibinfo{author}{Chandola, V.}, \bibinfo{author}{Banerjee, A.},
+  \bibinfo{author}{Kumar, V.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{{Anomaly detection}}.
+\newblock \bibinfo{journal}{ACM Computing Surveys} \bibinfo{volume}{41},
+  \bibinfo{pages}{1--58}.
+\newblock \DOIprefix\doi{10.1145/1541880.1541882}.
+%Type = Article
+\bibitem[{Charfeddine and Mahrous(2024)}]{charfeddine2024what}
+\bibinfo{author}{Charfeddine, L.}, \bibinfo{author}{Mahrous, A.},
+  \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{What drives cryptocurrency pump and dump schemes:
+  Coin versus market factors?}
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{67},
+  \bibinfo{pages}{105861}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2024.105861}.
+%Type = Misc
+\bibitem[{Chitra(2025)}]{chitra2025autodeleveraging}
+\bibinfo{author}{Chitra, T.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Autodeleveraging: Impossibilities and optimization}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2512.01112}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2512.01112}.
+%Type = Misc
+\bibitem[{Chitra et~al.(2026)Chitra, Thogiti, Trujillo~Ramirez and
+  Xu}]{chitra2026autodeleveraging}
+\bibinfo{author}{Chitra, T.}, \bibinfo{author}{Thogiti, N.},
+  \bibinfo{author}{Trujillo~Ramirez, M.J.P.}, \bibinfo{author}{Xu, V.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Autodeleveraging as online learning}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2602.15182}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2602.15182}.
+%Type = Misc
+\bibitem[{{Circle}(2026)}]{circle2026coredeposit}
+\bibinfo{author}{{Circle}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{CoreDepositWallet} contract interface ({CCTP} on
+  {HyperCore})}.
+\newblock
+  \bibinfo{howpublished}{\url{https://developers.circle.com/cctp/references/coredepositwallet-contract-interface}}.
+\newblock \bibinfo{note}{Developer documentation. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinDesk}(2026)}]{coindesk2026fartcoin}
+\bibinfo{author}{{CoinDesk}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Fartcoin's price crashed 50\% after \$145 million
+  manipulation bet went wrong}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.coindesk.com/markets/2026/04/09/someone-tried-to-manipulate-fartcoin-s-price-with-a-usd145-million-long-it-crashed-50}}.
+\newblock \bibinfo{note}{Reporter: Shaurya Malwa. Published 9 April 2026.
+  Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinEdition}(2026)}]{coinedition2026xpl}
+\bibinfo{author}{{CoinEdition}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{XPL} market crash sparks on-chain manipulation
+  debate}.
+\newblock \bibinfo{howpublished}{CoinEdition, republished by KuCoin}.
+\newblock \URLprefix
+  \url{https://www.kucoin.com/news/flash/xpl-market-crash-sparks-on-chain-manipulation-debate}.
+  \bibinfo{note}{published 3 April 2026. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinRemark}(2026)}]{coinremark2026xpl}
+\bibinfo{author}{{CoinRemark}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Traders pocket \$2.78{M} manipulating {XPL} on
+  {Hyperliquid}}.
+\newblock \bibinfo{howpublished}{CoinRemark}.
+\newblock \URLprefix
+  \url{https://coinremark.com/traders-pocket-2-78m-manipulating-xpl-on-hyperliquid/}.
+  \bibinfo{note}{reporter: Evans Kelvin. Published 3 April 2026. Accessed 3
+  December 2026}.
+%Type = Misc
+\bibitem[{{Cointelegraph}(2025)}]{cointelegraph2025popcat}
+\bibinfo{author}{{Cointelegraph}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Hyperliquid {HLP} hit by {POPCAT} attack}.
+\newblock
+  \bibinfo{howpublished}{\url{https://cointelegraph.com/news/hyperliquid-hlp-popcat-attack-3m-wipeout}}.
+\newblock \bibinfo{note}{Published 12 November 2025. Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Comerton-Forde and Putniņš(2011)}]{comerton2011measuring}
+\bibinfo{author}{Comerton-Forde, C.}, \bibinfo{author}{Putniņš, T.J.},
+  \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{{Measuring closing price manipulation}}.
+\newblock \bibinfo{journal}{Journal of Financial Intermediation}
+  \bibinfo{volume}{20}, \bibinfo{pages}{135--158}.
+\newblock \DOIprefix\doi{10.1016/j.jfi.2010.03.003}.
+%Type = Article
+\bibitem[{Cong et~al.(2023)Cong, Li, Tang and Yang}]{cong2023wash}
+\bibinfo{author}{Cong, L.W.}, \bibinfo{author}{Li, X.}, \bibinfo{author}{Tang,
+  K.}, \bibinfo{author}{Yang, Y.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Crypto Wash Trading}}.
+\newblock \bibinfo{journal}{Management Science} \bibinfo{volume}{69},
+  \bibinfo{pages}{6427--6454}.
+\newblock \DOIprefix\doi{10.1287/mnsc.2021.02709}.
+%Type = Inproceedings
+\bibitem[{Daian et~al.(2020)Daian, Goldfeder, Kell, Li, Zhao, Bentov,
+  Breidenbach and Juels}]{daian2020flash}
+\bibinfo{author}{Daian, P.}, \bibinfo{author}{Goldfeder, S.},
+  \bibinfo{author}{Kell, T.}, \bibinfo{author}{Li, Y.}, \bibinfo{author}{Zhao,
+  X.}, \bibinfo{author}{Bentov, I.}, \bibinfo{author}{Breidenbach, L.},
+  \bibinfo{author}{Juels, A.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{Flash Boys 2.0: Frontrunning in Decentralized
+  Exchanges, Miner Extractable Value, and Consensus Instability}}, in:
+  \bibinfo{booktitle}{2020 IEEE Symposium on Security and Privacy (SP)}, pp.
+  \bibinfo{pages}{910--927}.
+\newblock \DOIprefix\doi{10.1109/sp40000.2020.00040}.
+%Type = Inproceedings
+\bibitem[{Davis and Goadrich(2006)}]{davis2006relationship}
+\bibinfo{author}{Davis, J.}, \bibinfo{author}{Goadrich, M.},
+  \bibinfo{year}{2006}.
+\newblock \bibinfo{title}{{The relationship between Precision-Recall and ROC
+  curves}}, in: \bibinfo{booktitle}{Proceedings of the 23rd international
+  conference on Machine learning - ICML '06}, pp. \bibinfo{pages}{233--240}.
+\newblock \DOIprefix\doi{10.1145/1143844.1143874}.
+%Type = Article
+\bibitem[{Dhawan and Putniņš(2023)}]{dhawan2023wolf}
+\bibinfo{author}{Dhawan, A.}, \bibinfo{author}{Putniņš, T.J.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{A New Wolf in Town? Pump-and-Dump Manipulation in
+  Cryptocurrency Markets}}.
+\newblock \bibinfo{journal}{Review of Finance} \bibinfo{volume}{27},
+  \bibinfo{pages}{935--975}.
+\newblock \DOIprefix\doi{10.1093/rof/rfac051}.
+%Type = Misc
+\bibitem[{Ding and Zhai(2026)}]{ding2026beyond}
+\bibinfo{author}{Ding, J.}, \bibinfo{author}{Zhai, D.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Beyond Anonymous Order Flow: Wallet Identity as a
+  Feature for Short-Horizon Return Prediction}}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.05218}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2611.05218}.
+%Type = Article
+\bibitem[{Gandal et~al.(2018)Gandal, Hamrick, Moore and
+  Oberman}]{gandal2018price}
+\bibinfo{author}{Gandal, N.}, \bibinfo{author}{Hamrick, J.},
+  \bibinfo{author}{Moore, T.}, \bibinfo{author}{Oberman, T.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{Price manipulation in the Bitcoin ecosystem}}.
+\newblock \bibinfo{journal}{Journal of Monetary Economics}
+  \bibinfo{volume}{95}, \bibinfo{pages}{86--96}.
+\newblock \DOIprefix\doi{10.1016/j.jmoneco.2017.12.004}.
+%Type = Misc
+\bibitem[{He et~al.(2022)He, Manela, Ross and von Wachter}]{he2022fundamentals}
+\bibinfo{author}{He, S.}, \bibinfo{author}{Manela, A.}, \bibinfo{author}{Ross,
+  O.}, \bibinfo{author}{von Wachter, V.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Fundamentals of Perpetual Futures}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.4301150},
+  \DOIprefix\doi{10.2139/ssrn.4301150}.
+%Type = Misc
+\bibitem[{{Hydromancer}(2026)}]{hydromancer2026reservoir}
+\bibinfo{author}{{Hydromancer}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Hyperliquid reservoir: Hyperliquid market data
+  (trades, order books, liquidations and positions)}.
+\newblock \bibinfo{howpublished}{Hugging Face dataset, licence CC BY 4.0}.
+\newblock \URLprefix
+  \url{https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026a)}]{hyperliquid2026api}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}a.
+\newblock \bibinfo{title}{Hyperliquid docs: {API}}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026b)}]{hyperliquid2026adl}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}b.
+\newblock \bibinfo{title}{Hyperliquid docs: Auto-deleveraging}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/trading/auto-deleveraging}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026c)}]{hyperliquid2026liquidations}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}c.
+\newblock \bibinfo{title}{Hyperliquid docs: Liquidations}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026d)}]{hyperliquid2026hlp}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}d.
+\newblock \bibinfo{title}{Hyperliquid docs: Protocol vaults}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/vaults/protocol-vaults}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Kamps and Kleinberg(2018)}]{kamps2018moon}
+\bibinfo{author}{Kamps, J.}, \bibinfo{author}{Kleinberg, B.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{To the moon: defining and detecting cryptocurrency
+  pump-and-dumps}}.
+\newblock \bibinfo{journal}{Crime Science} \bibinfo{volume}{7}.
+\newblock \DOIprefix\doi{10.1186/s40163-018-0093-5}.
+%Type = Article
+\bibitem[{Kyle and Viswanathan(2008)}]{kyle2008define}
+\bibinfo{author}{Kyle, A.S.}, \bibinfo{author}{Viswanathan, S.},
+  \bibinfo{year}{2008}.
+\newblock \bibinfo{title}{{How to Define Illegal Price Manipulation}}.
+\newblock \bibinfo{journal}{American Economic Review} \bibinfo{volume}{98},
+  \bibinfo{pages}{274--279}.
+\newblock \DOIprefix\doi{10.1257/aer.98.2.274}.
+%Type = Misc
+\bibitem[{{L2BEAT}(2026)}]{l2beat2026hyperliquid}
+\bibinfo{author}{{L2BEAT}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Hyperliquid: project page}.
+\newblock
+  \bibinfo{howpublished}{\url{https://l2beat.com/layer2s/projects/hyperliquid}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Lee et~al.(2013)Lee, Eom and Park}]{lee2013microstructure}
+\bibinfo{author}{Lee, E.J.}, \bibinfo{author}{Eom, K.S.},
+  \bibinfo{author}{Park, K.S.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{{Microstructure-based manipulation: Strategic
+  behavior and performance of spoofing traders}}.
+\newblock \bibinfo{journal}{Journal of Financial Markets} \bibinfo{volume}{16},
+  \bibinfo{pages}{227--252}.
+\newblock \DOIprefix\doi{10.1016/j.finmar.2012.05.004}.
+%Type = Article
+\bibitem[{Li et~al.(2025)Li, Shin and Wang}]{li2025cryptocurrency}
+\bibinfo{author}{Li, T.}, \bibinfo{author}{Shin, D.}, \bibinfo{author}{Wang,
+  B.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Cryptocurrency Pump-and-Dump Schemes}}.
+\newblock \bibinfo{journal}{Journal of Financial and Quantitative Analysis}
+  \bibinfo{volume}{60}, \bibinfo{pages}{3622--3659}.
+\newblock \DOIprefix\doi{10.1017/s0022109025000201}.
+%Type = Article
+\bibitem[{Lim(2026)}]{lim2026anatomy}
+\bibinfo{author}{Lim, B.C.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Anatomy of a crypto cascade: minute-level evidence
+  from the October 2025 crash}}.
+\newblock \bibinfo{journal}{International Journal of Blockchains and
+  Cryptocurrencies} \bibinfo{volume}{7}, \bibinfo{pages}{374--400}.
+\newblock \DOIprefix\doi{10.1504/ijbc.2026.157782}.
+%Type = Article
+\bibitem[{Liu et~al.(2021)Liu, Wang, Zhang and Zheng}]{liu2021detecting}
+\bibinfo{author}{Liu, Q.}, \bibinfo{author}{Wang, C.}, \bibinfo{author}{Zhang,
+  P.}, \bibinfo{author}{Zheng, K.}, \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{Detecting stock market manipulation via machine
+  learning: Evidence from {China Securities Regulatory Commission} punishment
+  cases}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{78}, \bibinfo{pages}{101887}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2021.101887}.
+%Type = Misc
+\bibitem[{Liu and Zhu(2022)}]{liu2022fighting}
+\bibinfo{author}{Liu, Z.}, \bibinfo{author}{Zhu, H.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Fighting sybils in airdrops}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2209.04603}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2209.04603}.
+%Type = Inproceedings
+\bibitem[{Meiklejohn et~al.(2013)Meiklejohn, Pomarole, Jordan, Levchenko,
+  McCoy, Voelker and Savage}]{meiklejohn2013fistful}
+\bibinfo{author}{Meiklejohn, S.}, \bibinfo{author}{Pomarole, M.},
+  \bibinfo{author}{Jordan, G.}, \bibinfo{author}{Levchenko, K.},
+  \bibinfo{author}{McCoy, D.}, \bibinfo{author}{Voelker, G.M.},
+  \bibinfo{author}{Savage, S.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{{A fistful of bitcoins}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2013 conference on Internet
+  measurement conference}, pp. \bibinfo{pages}{127--140}.
+\newblock \DOIprefix\doi{10.1145/2504730.2504747}.
+%Type = Article
+\bibitem[{Putniņš(2011)}]{putnins2012market}
+\bibinfo{author}{Putniņš, T.J.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{{Market manipulation: a survey}}.
+\newblock \bibinfo{journal}{Journal of Economic Surveys} \bibinfo{volume}{26},
+  \bibinfo{pages}{952--967}.
+\newblock \DOIprefix\doi{10.1111/j.1467-6419.2011.00692.x}.
+%Type = Inproceedings
+\bibitem[{Qin et~al.(2021)Qin, Zhou, Livshits and Gervais}]{qin2021attacking}
+\bibinfo{author}{Qin, K.}, \bibinfo{author}{Zhou, L.},
+  \bibinfo{author}{Livshits, B.}, \bibinfo{author}{Gervais, A.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Attacking the DeFi Ecosystem with Flash Loans for
+  Fun and Profit}}, in: \bibinfo{booktitle}{Financial Cryptography and Data
+  Security}, pp. \bibinfo{pages}{3--32}.
+\newblock \DOIprefix\doi{10.1007/978-3-662-64322-8_1}.
+%Type = Article
+\bibitem[{Saito and Rehmsmeier(2015)}]{saito2015precision}
+\bibinfo{author}{Saito, T.}, \bibinfo{author}{Rehmsmeier, M.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{{The Precision-Recall Plot Is More Informative than
+  the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}}.
+\newblock \bibinfo{journal}{PLOS ONE} \bibinfo{volume}{10},
+  \bibinfo{pages}{e0118432}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0118432}.
+%Type = Article
+\bibitem[{Serneels(2023)}]{serneels2023detecting}
+\bibinfo{author}{Serneels, S.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{Detecting wash trading for nonfungible tokens}.
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{52},
+  \bibinfo{pages}{103374}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2022.103374}.
+%Type = Article
+\bibitem[{Sila et~al.(2026)Sila, Kocenda, Kristoufek and
+  Kukacka}]{sila2026determinants}
+\bibinfo{author}{Sila, J.}, \bibinfo{author}{Kocenda, E.},
+  \bibinfo{author}{Kristoufek, L.}, \bibinfo{author}{Kukacka, J.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Determinants of wash trading in major
+  cryptoexchanges}.
+\newblock \bibinfo{journal}{International Review of Financial Analysis}
+  \bibinfo{volume}{117}, \bibinfo{pages}{105283}.
+\newblock \DOIprefix\doi{10.1016/j.irfa.2026.105283}.
+%Type = Article
+\bibitem[{Tao et~al.(2022)Tao, Day, Ling and Drapeau}]{tao2022detecting}
+\bibinfo{author}{Tao, X.}, \bibinfo{author}{Day, A.}, \bibinfo{author}{Ling,
+  L.}, \bibinfo{author}{Drapeau, S.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{On detecting spoofing strategies in high-frequency
+  trading}}.
+\newblock \bibinfo{journal}{Quantitative Finance} \bibinfo{volume}{22},
+  \bibinfo{pages}{1405--1425}.
+\newblock \DOIprefix\doi{10.1080/14697688.2022.2059390}.
+%Type = Misc
+\bibitem[{{The Block}(2025a)}]{theblock2025jelly}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}a.
+\newblock \bibinfo{title}{Hyperliquid delists {JELLYJELLY} memecoin amid whale
+  manipulation fiasco}.
+\newblock \bibinfo{howpublished}{\url{https://www.theblock.co/post/348314}}.
+\newblock \bibinfo{note}{Published 26 March 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Block}(2025b)}]{theblock2025popcat}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}b.
+\newblock \bibinfo{title}{Hyperliquid pauses deposits and withdrawals amid
+  {POPCAT} trading scheme speculation}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.theblock.co/news/defi/2025-11-12-hyperliquid-pauses-deposits-withdrawals-popcat-trading-scheme-speculation-378606}}.
+\newblock \bibinfo{note}{Published 12 November 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Block}(2025c)}]{theblock2025xpl}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}c.
+\newblock \bibinfo{title}{Hyperliquid to introduce new safeguards following
+  crypto whale-driven {XPL} pre-market liquidations}.
+\newblock \bibinfo{howpublished}{\url{https://www.theblock.co/post/368486}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Defiant}(2025)}]{defiant2025xpl}
+\bibinfo{author}{{The Defiant}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Whale trades on {Hyperliquid} wipe out {XPL} order
+  book triggering mass liquidations}.
+\newblock
+  \bibinfo{howpublished}{\url{https://thedefiant.io/news/defi/whale-trades-on-hyperliquid-wipe-out-xpl-order-book-triggering-mass-liquidations}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Inproceedings
+\bibitem[{Victor(2020)}]{victor2020address}
+\bibinfo{author}{Victor, F.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{Address Clustering Heuristics for Ethereum}}, in:
+  \bibinfo{booktitle}{Financial Cryptography and Data Security}, pp.
+  \bibinfo{pages}{617--633}.
+\newblock \DOIprefix\doi{10.1007/978-3-030-51280-4_33}.
+%Type = Inproceedings
+\bibitem[{Victor and Weintraud(2021)}]{victor2021detecting}
+\bibinfo{author}{Victor, F.}, \bibinfo{author}{Weintraud, A.M.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Detecting and Quantifying Wash Trading on
+  Decentralized Cryptocurrency Exchanges}}, in: \bibinfo{booktitle}{Proceedings
+  of the Web Conference 2021}, pp. \bibinfo{pages}{23--32}.
+\newblock \DOIprefix\doi{10.1145/3442381.3449824}.
+%Type = Inproceedings
+\bibitem[{Xi et~al.(2024)Xi, Wang and Pattabiraman}]{xi2024pomabuster}
+\bibinfo{author}{Xi, R.}, \bibinfo{author}{Wang, Z.},
+  \bibinfo{author}{Pattabiraman, K.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{POMABuster: Detecting Price Oracle Manipulation
+  Attacks in Decentralized Finance}}, in: \bibinfo{booktitle}{2024 IEEE
+  Symposium on Security and Privacy (SP)}, pp. \bibinfo{pages}{3923--3942}.
+\newblock \DOIprefix\doi{10.1109/sp54263.2024.00257}.
+%Type = Inproceedings
+\bibitem[{Xu and Livshits(2019)}]{xu2019anatomy}
+\bibinfo{author}{Xu, J.}, \bibinfo{author}{Livshits, B.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{The anatomy of a cryptocurrency pump-and-dump
+  scheme}, in: \bibinfo{booktitle}{Proceedings of the 28th USENIX Security
+  Symposium}, pp. \bibinfo{pages}{1609--1625}.
+\newblock \URLprefix \url{https://arxiv.org/abs/1811.10109}.
+%Type = Misc
+\bibitem[{Zhang and Wang(2026)}]{zhang2026anatomy}
+\bibinfo{author}{Zhang, T.}, \bibinfo{author}{Wang, S.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{The Anatomy of Liquidation Cascades: Account-Level
+  Evidence from a Transparent Perpetual Futures Market}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.7718598},
+  \DOIprefix\doi{10.2139/ssrn.7718598}.
+%Type = Inproceedings
+\bibitem[{Zhou et~al.(2023)Zhou, Xiong, Ernstberger, Chaliasos, Wang, Wang,
+  Qin, Wattenhofer, Song and Gervais}]{zhou2023sok}
+\bibinfo{author}{Zhou, L.}, \bibinfo{author}{Xiong, X.},
+  \bibinfo{author}{Ernstberger, J.}, \bibinfo{author}{Chaliasos, S.},
+  \bibinfo{author}{Wang, Z.}, \bibinfo{author}{Wang, Y.}, \bibinfo{author}{Qin,
+  K.}, \bibinfo{author}{Wattenhofer, R.}, \bibinfo{author}{Song, D.},
+  \bibinfo{author}{Gervais, A.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{SoK: Decentralized Finance (DeFi) Attacks}}, in:
+  \bibinfo{booktitle}{2023 IEEE Symposium on Security and Privacy (SP)}, pp.
+  \bibinfo{pages}{2444--2461}.
+\newblock \DOIprefix\doi{10.1109/sp46215.2023.10179435}.
+%Type = Article
+\bibitem[{Zouari et~al.(2026)Zouari, Alon and Shtudiner}]{zouari2026code}
+\bibinfo{author}{Zouari, M.}, \bibinfo{author}{Alon, I.},
+  \bibinfo{author}{Shtudiner, Z.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{When code fails: Operational trust shocks and
+  liquidity scarring in decentralized finance}.
+\newblock \bibinfo{journal}{Finance Research Letters} \bibinfo{volume}{113},
+  \bibinfo{pages}{110877}.
+\newblock \DOIprefix\doi{10.1016/j.frl.2026.110877}.
+
+\end{thebibliography}
+
+\end{document}
