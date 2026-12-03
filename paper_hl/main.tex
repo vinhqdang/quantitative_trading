@@ -21,6 +21,7 @@
 
 \title{Do label-free screens catch liquidation manipulation?\\Public account data from a perpetual-futures exchange}
 
+\ifdefined\anon\else
 \author[buv]{Quang-Vinh Dang\corref{cor1}\fnref{fn1}}
 \ead{vinh.dq4@buv.edu.vn}
 
@@ -30,6 +31,7 @@
 
 \cortext[cor1]{Corresponding author}
 \fntext[fn1]{ORCID: 0000-0002-3877-8024}
+\fi
 
 \begin{abstract}
 Perpetual-futures exchanges close under-margined accounts by forced sale, and a thin market can let an account gain from the closures it causes. Press and analyst reports allege five such episodes on Hyperliquid, four of which can be scored. We ask which label-free screens rank these accounts and what alarm load they impose. A timing-coincidence test ranks no labelled account in the top five of an event hour and rejects 4--11\% of background accounts at the 1\% level. A rule that alarms when one of the two largest accounts in a coin-hour is younger than $D$ days, in coin-hours whose largest account traded at least 1 million USD, fires on all four episodes at $D=3$, with a one-sided 95\% lower bound on recall of 0.47. It raises about five coin-hour alarms a day, against 129 for size alone. A two-stage ring screen recovers three press-alleged episodes and flags its two calibration cases and one further cluster. For the XPL episode of April 2026, net cash out of 2.8 million USD and bad debt of 0.6 million USD match press reports. The screens are tuned on the labelled cases, so they are candidates for testing rather than validated detectors.
@@ -61,7 +63,7 @@ JEL: G14 \sep G18 \sep G23 \sep K22
 
 \section*{Data availability}
 
-The code and the derived tables are available in the public repository at \url{https://github.com/vinhqdang/quantitative_trading}, in the folders experiments/hyperliquid and results/hyperliquid. The raw data come from public sources. The Hydromancer Reservoir dataset is licensed under CC BY 4.0. The Hyperliquid public information API supplied the account-level fills, orders and ledger updates. The node-data mirrors on Hugging Face supply the 2025 episodes, whose licence is not stated. The same files are also held in the venue's requester-pays bucket.
+The code and the derived tables are available in a public repository \ifdefined\anon (address withheld for double-anonymised review and given on the title page)\else at \url{https://github.com/vinhqdang/quantitative_trading}\fi, in the folders experiments/hyperliquid and results/hyperliquid. The raw data come from public sources. The Hydromancer Reservoir dataset is licensed under CC BY 4.0. The Hyperliquid public information API supplied the account-level fills, orders and ledger updates. The node-data mirrors on Hugging Face supply the 2025 episodes, whose licence is not stated. The same files are also held in the venue's requester-pays bucket.
 
 \section*{Funding}
 
@@ -71,9 +73,11 @@ This research did not receive any specific grant from funding agencies in the pu
 
 The author has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
+\ifdefined\anon\else
 \section*{CRediT authorship contribution statement}
 
 Quang-Vinh Dang: Conceptualization, Methodology, Software, Formal analysis, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing.
+\fi
 
 \section*{Declaration of generative AI and AI-assisted technologies in the writing process}
 
