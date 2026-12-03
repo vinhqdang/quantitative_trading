@@ -1,0 +1,40 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\subsection{What the account-level results suggest}
+
+The age-and-size rule draws on features that the venue exposes and that the mechanism needs. A liquidation attack needs capital in accounts without history and a position large enough to move a thin book. Age comes from the first ledger event and size from the position in a coin, and the rule combines the two. It has a cost, however. At three days it raises about five coin-hour alarms a day, involving about 2.5 distinct accounts, and most of the flagged accounts are presumably legitimate new traders. Raising the threshold to fourteen days adds no episodes in this sample, since recall is already 4 of 4 at three days, and it raises the load to about 14 coin-hour alarms a day. At one day the rule misses the XPL episode of August 2025, so the threshold has a visible cost on recall.
+
+The timing-coincidence test fails for a reason the design explains. It looks for coordinated bursts of taker flow, and the JELLY longs built their positions with no taker fills for the test to see. Where taker flow does matter, as in XPL in August, the best labelled account ranks 14th of 695 and the spike-hour label ranks 372nd of 468. A timing statistic answers a question about coordination, while a liquidation attack is defined by its funding and its outcome. Surveillance should choose features that match the mechanism it targets. Counterparty concentration makes the same point: it isolates the JELLY ring and does not help for the other episodes. A screen built on one feature will miss attacks with a different structure, which argues for combining features in a single evaluation. We do not do that here.
+
+\subsection{Implications for venues}
+
+The evidence suggests candidates for testing, and it does not establish settled designs. None of the candidates below is evaluated in this paper.
+
+An open-interest limit for accounts without history would bound the position that any new account can take in a thin coin. The cost of such a cap falls on the new large accounts that the age rule flags, of which there are about 2.5 distinct accounts a day in the sample. That cost is not weighed here.
+
+A withdrawal review for accounts that are close to liquidation and hold large unrealised gains would address the pattern of the April XPL episode, in which seven accounts withdrew 4.4 M USD about 35 minutes before their positions were liquidated. The withdrawals are consistent with a reduction in the equity that absorbed the loss, but the data contain no margin trace that would confirm the mechanism. A venue could hold such withdrawals for review, or check them against the account's open risk.
+
+The ADL ranking decides which traders absorb a closure they did not cause. In the April XPL episode 94\% of the liquidation was closed through ADL against profitable shorts, and the liquidated accounts left 0.61 M USD of bad debt. The ADL literature treats the mechanism as loss socialisation and risk control \citep{chitra2025autodeleveraging,chitra2026autodeleveraging,campbell2026risk}. A venue could test how its ranking responds to attack scenarios.
+
+\subsection{Implications for surveillance on centralised venues}
+
+Centralised exchanges do not publish account ledgers, so the screens cannot be copied directly. Their operators do hold account opening, identity checks, deposits, withdrawals and transfers between accounts, so the analogue of account age, the time since verified onboarding, is available to them. The false-alarm arithmetic carries over. A surveillance team should state how many alerts per day a screen produces across the venue and compare that count with its review capacity.
+
+\subsection{Limitations}
+
+The benchmark is small. Four episodes can be scored at the account level, and POPCAT can be described but not ranked. Recall is therefore a count of episodes, and four of four has a one-sided 95\% lower bound of 0.47. Results from so few episodes should not be read as detection rates.
+
+The labels are allegations. They come from press and analyst reports, and some labelled accounts may be ordinary traders caught in a move. The background may also contain manipulation that no source has reported, so background accounts are not known to be free of manipulation.
+
+The thresholds were set while looking at the reference cases. The age-and-size rule was formed after the JELLY, XPL-in-August and FARTCOIN episodes were examined, and the XPL episode of April was found by a search that uses the same age condition. The ring screen's thresholds were set on two positives and four ordinary negatives, after eight case studies had been examined. The thirty sampled days check the false-alarm load on ordinary days, but they do not provide an out-of-sample check of the threshold choice. The two calibration flags of the ring screen are therefore not independent evidence of its accuracy.
+
+The sample periods differ. The labelled episodes run from March 2025 to April 2026, and the alarm sample runs from November 2025 to November 2026, so they overlap only in April 2026. The CoreDepositWallet route, available from 18 November 2025, changes how accounts are created and funded, so account age means something different before and after that date. The alarm sample also includes 1 April 2026, when the XPL ring alarmed.
+
+Attackers can adapt. Aged or purchased accounts would defeat an age rule, so the rule raises the cost of an attack without ruling it out. The data cannot separate one trader operating many accounts from coordinated accounts, and both would look alike here. The data include no venue-side records, such as know-your-customer files or internal account links, so common control is inferred only from public funding. The shared-funder links that survive the deposit-channel treatment therefore rest on funders whose ultimate sources are not known, and some of those funders may be exchange hot wallets rather than individuals.
+
+The second stage of the ring screen uses prices after the event, including a reversal measured six hours after liquidation. It can confirm a cluster after the fact and support a retrospective review, but it cannot run as a real-time alarm in its present form.
+
+The study uses one venue, whose margin, fee, liquidation and ADL rules are specific to it. The 2025 node data come from Hugging Face mirrors whose licence is not stated, although the same files are held in the venue's requester-pays bucket, and a reader who relies on the mirrors should check the terms before redistributing them. Finally, liquidation-mechanism attacks are brief, while the pump-and-dump schemes that dominate the crypto literature build positions over longer periods and rely on promotion. The age-and-size rule may not detect that footprint. The results describe one attack channel and do not describe manipulation in general.
+
+\FloatBarrier

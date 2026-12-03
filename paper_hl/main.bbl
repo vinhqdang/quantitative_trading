@@ -1,0 +1,474 @@
+\begin{thebibliography}{55}
+\expandafter\ifx\csname natexlab\endcsname\relax\def\natexlab#1{#1}\fi
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\href}[2]{#2}
+\providecommand{\path}[1]{#1}
+\providecommand{\DOIprefix}{doi:}
+\providecommand{\ArXivprefix}{arXiv:}
+\providecommand{\URLprefix}{URL: }
+\providecommand{\Pubmedprefix}{pmid:}
+\providecommand{\doi}[1]{\href{http://dx.doi.org/#1}{\path{#1}}}
+\providecommand{\Pubmed}[1]{\href{pmid:#1}{\path{#1}}}
+\providecommand{\bibinfo}[2]{#2}
+\ifx\xfnm\relax \def\xfnm[#1]{\unskip,\space#1}\fi
+%Type = Techreport
+\bibitem[{Ackerer et~al.(2024)Ackerer, Hugonnier and
+  Jermann}]{ackerer2024perpetual}
+\bibinfo{author}{Ackerer, D.}, \bibinfo{author}{Hugonnier, J.},
+  \bibinfo{author}{Jermann, U.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{Perpetual Futures Pricing}.
+\newblock \bibinfo{type}{NBER Working Paper} \bibinfo{number}{32936}. National
+  Bureau of Economic Research.
+\newblock \DOIprefix\doi{10.3386/w32936}.
+%Type = Misc
+\bibitem[{Albers et~al.(2026)Albers, Cucuringu, Howison and
+  Shestopaloff}]{albers2026open}
+\bibinfo{author}{Albers, J.}, \bibinfo{author}{Cucuringu, M.},
+  \bibinfo{author}{Howison, S.}, \bibinfo{author}{Shestopaloff, A.Y.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{An Open Book: Level 4 Order Book Data from the
+  Hyperliquid Exchange}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.6465720},
+  \DOIprefix\doi{10.2139/ssrn.6465720}.
+%Type = Article
+\bibitem[{Alexander et~al.(2020)Alexander, Choi, Park and
+  Sohn}]{alexander2020bitmex}
+\bibinfo{author}{Alexander, C.}, \bibinfo{author}{Choi, J.},
+  \bibinfo{author}{Park, H.}, \bibinfo{author}{Sohn, S.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{{BitMEX} bitcoin derivatives: Price discovery,
+  informational efficiency, and hedging effectiveness}}.
+\newblock \bibinfo{journal}{Journal of Futures Markets} \bibinfo{volume}{40},
+  \bibinfo{pages}{23--43}.
+\newblock \DOIprefix\doi{10.1002/fut.22050}.
+%Type = Article
+\bibitem[{Allen and Gale(1992)}]{allen1992stock}
+\bibinfo{author}{Allen, F.}, \bibinfo{author}{Gale, D.}, \bibinfo{year}{1992}.
+\newblock \bibinfo{title}{{Stock-Price Manipulation}}.
+\newblock \bibinfo{journal}{Review of Financial Studies} \bibinfo{volume}{5},
+  \bibinfo{pages}{503--529}.
+\newblock \DOIprefix\doi{10.1093/rfs/5.3.503}.
+%Type = Article
+\bibitem[{Aloosh and Li(2024)}]{aloosh2024direct}
+\bibinfo{author}{Aloosh, A.}, \bibinfo{author}{Li, J.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{Direct Evidence of Bitcoin Wash Trading}}.
+\newblock \bibinfo{journal}{Management Science} \bibinfo{volume}{70},
+  \bibinfo{pages}{8875--8921}.
+\newblock \DOIprefix\doi{10.1287/mnsc.2021.01448}.
+%Type = Misc
+\bibitem[{{Arkham Research}(2025)}]{arkham2025jelly}
+\bibinfo{author}{{Arkham Research}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{JELLYJELLY} exploit on {Hyperliquid}}.
+\newblock
+  \bibinfo{howpublished}{\url{https://info.arkm.com/research/jellyjelly-exploit-on-hyperliquid}}.
+\newblock \bibinfo{note}{Published 26 March 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{BeInCrypto}(2026)}]{beincrypto2026fartcoin}
+\bibinfo{author}{{BeInCrypto}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Fartcoin whale liquidated for \$3 million on
+  {Hyperliquid} after suspected manipulation play}.
+\newblock
+  \bibinfo{howpublished}{\url{https://beincrypto.com/fartcoin-hyperliquid-manipulation-hlp-loss/}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Bolton and Hand(2002)}]{bolton2002statistical}
+\bibinfo{author}{Bolton, R.J.}, \bibinfo{author}{Hand, D.J.},
+  \bibinfo{year}{2002}.
+\newblock \bibinfo{title}{{Statistical Fraud Detection: A Review}}.
+\newblock \bibinfo{journal}{Statistical Science} \bibinfo{volume}{17},
+  \bibinfo{pages}{235--255}.
+\newblock \DOIprefix\doi{10.1214/ss/1042727940}.
+%Type = Article
+\bibitem[{BRUNNERMEIER and PEDERSEN(2005)}]{brunnermeier2005predatory}
+\bibinfo{author}{BRUNNERMEIER, M.K.}, \bibinfo{author}{PEDERSEN, L.H.},
+  \bibinfo{year}{2005}.
+\newblock \bibinfo{title}{{Predatory Trading}}.
+\newblock \bibinfo{journal}{The Journal of Finance} \bibinfo{volume}{60},
+  \bibinfo{pages}{1825--1863}.
+\newblock \DOIprefix\doi{10.1111/j.1540-6261.2005.00781.x}.
+%Type = Misc
+\bibitem[{Campbell et~al.(2026)Campbell, Hey, Moallemi and
+  Nutz}]{campbell2026risk}
+\bibinfo{author}{Campbell, S.}, \bibinfo{author}{Hey, N.},
+  \bibinfo{author}{Moallemi, C.C.}, \bibinfo{author}{Nutz, M.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Risk-based auto-deleveraging}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2603.15963}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2603.15963}.
+%Type = Misc
+\bibitem[{{ChainCatcher}(2026a)}]{chaincatcher2026xpla}
+\bibinfo{author}{{ChainCatcher}}, \bibinfo{year}{2026}a.
+\newblock \bibinfo{title}{Data: {XPL} flash crash caused {Hyperliquid} {HLP}
+  treasury to lose approximately 556,000 {USD}, 12 wallets withdrew margin in
+  advance}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.chaincatcher.com/en/article/2300787}}.
+\newblock \bibinfo{note}{Published 1 November 2026. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{ChainCatcher}(2026b)}]{chaincatcher2026xplb}
+\bibinfo{author}{{ChainCatcher}}, \bibinfo{year}{2026}b.
+\newblock \bibinfo{title}{{XPL} flash crash investigation: 16 associated
+  wallets withdrew margin in advance}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.chaincatcher.com/en/article/2300887}}.
+\newblock \bibinfo{note}{Analysis by Quote Markets. Published 2 November 2026.
+  Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Chandola et~al.(2009)Chandola, Banerjee and
+  Kumar}]{chandola2009anomaly}
+\bibinfo{author}{Chandola, V.}, \bibinfo{author}{Banerjee, A.},
+  \bibinfo{author}{Kumar, V.}, \bibinfo{year}{2009}.
+\newblock \bibinfo{title}{{Anomaly detection}}.
+\newblock \bibinfo{journal}{ACM Computing Surveys} \bibinfo{volume}{41},
+  \bibinfo{pages}{1--58}.
+\newblock \DOIprefix\doi{10.1145/1541880.1541882}.
+%Type = Misc
+\bibitem[{Chitra(2025)}]{chitra2025autodeleveraging}
+\bibinfo{author}{Chitra, T.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Autodeleveraging: Impossibilities and optimization}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2512.01112}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2512.01112}.
+%Type = Misc
+\bibitem[{Chitra et~al.(2026)Chitra, Thogiti, Trujillo~Ramirez and
+  Xu}]{chitra2026autodeleveraging}
+\bibinfo{author}{Chitra, T.}, \bibinfo{author}{Thogiti, N.},
+  \bibinfo{author}{Trujillo~Ramirez, M.J.P.}, \bibinfo{author}{Xu, V.},
+  \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Autodeleveraging as online learning}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2602.15182}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2602.15182}.
+%Type = Misc
+\bibitem[{{Circle}(2026)}]{circle2026coredeposit}
+\bibinfo{author}{{Circle}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{CoreDepositWallet} contract interface ({CCTP} on
+  {HyperCore})}.
+\newblock
+  \bibinfo{howpublished}{\url{https://developers.circle.com/cctp/references/coredepositwallet-contract-interface}}.
+\newblock \bibinfo{note}{Developer documentation. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinDesk}(2026)}]{coindesk2026fartcoin}
+\bibinfo{author}{{CoinDesk}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Fartcoin's price crashed 50\% after \$145 million
+  manipulation bet went wrong}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.coindesk.com/markets/2026/04/09/someone-tried-to-manipulate-fartcoin-s-price-with-a-usd145-million-long-it-crashed-50}}.
+\newblock \bibinfo{note}{Reporter: Shaurya Malwa. Published 9 April 2026.
+  Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinEdition}(2026)}]{coinedition2026xpl}
+\bibinfo{author}{{CoinEdition}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{XPL} market crash sparks on-chain manipulation
+  debate}.
+\newblock \bibinfo{howpublished}{CoinEdition, republished by KuCoin}.
+\newblock \URLprefix
+  \url{https://www.kucoin.com/news/flash/xpl-market-crash-sparks-on-chain-manipulation-debate}.
+  \bibinfo{note}{published 3 April 2026. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{CoinRemark}(2026)}]{coinremark2026xpl}
+\bibinfo{author}{{CoinRemark}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Traders pocket \$2.78m manipulating {XPL} on
+  {Hyperliquid}}.
+\newblock \bibinfo{howpublished}{CoinRemark}.
+\newblock \URLprefix
+  \url{https://coinremark.com/traders-pocket-2-78m-manipulating-xpl-on-hyperliquid/}.
+  \bibinfo{note}{reporter: Evans Kelvin. Published 3 April 2026. Accessed 3
+  December 2026}.
+%Type = Misc
+\bibitem[{{Cointelegraph}(2025)}]{cointelegraph2025popcat}
+\bibinfo{author}{{Cointelegraph}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Hyperliquid {HLP} hit by {POPCAT} attack}.
+\newblock
+  \bibinfo{howpublished}{\url{https://cointelegraph.com/news/hyperliquid-hlp-popcat-attack-3m-wipeout}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Comerton-Forde and Putniņš(2011)}]{comerton2011measuring}
+\bibinfo{author}{Comerton-Forde, C.}, \bibinfo{author}{Putniņš, T.J.},
+  \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{{Measuring closing price manipulation}}.
+\newblock \bibinfo{journal}{Journal of Financial Intermediation}
+  \bibinfo{volume}{20}, \bibinfo{pages}{135--158}.
+\newblock \DOIprefix\doi{10.1016/j.jfi.2010.03.003}.
+%Type = Article
+\bibitem[{Cong et~al.(2023)Cong, Li, Tang and Yang}]{cong2023wash}
+\bibinfo{author}{Cong, L.W.}, \bibinfo{author}{Li, X.}, \bibinfo{author}{Tang,
+  K.}, \bibinfo{author}{Yang, Y.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{Crypto Wash Trading}}.
+\newblock \bibinfo{journal}{Management Science} \bibinfo{volume}{69},
+  \bibinfo{pages}{6427--6454}.
+\newblock \DOIprefix\doi{10.1287/mnsc.2021.02709}.
+%Type = Inproceedings
+\bibitem[{Daian et~al.(2020)Daian, Goldfeder, Kell, Li, Zhao, Bentov,
+  Breidenbach and Juels}]{daian2020flash}
+\bibinfo{author}{Daian, P.}, \bibinfo{author}{Goldfeder, S.},
+  \bibinfo{author}{Kell, T.}, \bibinfo{author}{Li, Y.}, \bibinfo{author}{Zhao,
+  X.}, \bibinfo{author}{Bentov, I.}, \bibinfo{author}{Breidenbach, L.},
+  \bibinfo{author}{Juels, A.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{Flash Boys 2.0: Frontrunning in Decentralized
+  Exchanges, Miner Extractable Value, and Consensus Instability}}, in:
+  \bibinfo{booktitle}{2020 IEEE Symposium on Security and Privacy (SP)}, pp.
+  \bibinfo{pages}{910--927}.
+\newblock \DOIprefix\doi{10.1109/sp40000.2020.00040}.
+%Type = Inproceedings
+\bibitem[{Davis and Goadrich(2006)}]{davis2006relationship}
+\bibinfo{author}{Davis, J.}, \bibinfo{author}{Goadrich, M.},
+  \bibinfo{year}{2006}.
+\newblock \bibinfo{title}{{The relationship between Precision-Recall and ROC
+  curves}}, in: \bibinfo{booktitle}{Proceedings of the 23rd international
+  conference on Machine learning - ICML '06}, pp. \bibinfo{pages}{233--240}.
+\newblock \DOIprefix\doi{10.1145/1143844.1143874}.
+%Type = Article
+\bibitem[{Dhawan and Putniņš(2023)}]{dhawan2023wolf}
+\bibinfo{author}{Dhawan, A.}, \bibinfo{author}{Putniņš, T.J.},
+  \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{A New Wolf in Town? Pump-and-Dump Manipulation in
+  Cryptocurrency Markets}}.
+\newblock \bibinfo{journal}{Review of Finance} \bibinfo{volume}{27},
+  \bibinfo{pages}{935--975}.
+\newblock \DOIprefix\doi{10.1093/rof/rfac051}.
+%Type = Misc
+\bibitem[{Ding and Zhai(2026)}]{ding2026beyond}
+\bibinfo{author}{Ding, J.}, \bibinfo{author}{Zhai, D.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Beyond Anonymous Order Flow: Wallet Identity as a
+  Feature for Short-Horizon Return Prediction}}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2611.05218}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2611.05218}.
+%Type = Article
+\bibitem[{Gandal et~al.(2018)Gandal, Hamrick, Moore and
+  Oberman}]{gandal2018price}
+\bibinfo{author}{Gandal, N.}, \bibinfo{author}{Hamrick, J.},
+  \bibinfo{author}{Moore, T.}, \bibinfo{author}{Oberman, T.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{Price manipulation in the Bitcoin ecosystem}}.
+\newblock \bibinfo{journal}{Journal of Monetary Economics}
+  \bibinfo{volume}{95}, \bibinfo{pages}{86--96}.
+\newblock \DOIprefix\doi{10.1016/j.jmoneco.2017.12.004}.
+%Type = Misc
+\bibitem[{He et~al.(2022)He, Manela, Ross and von Wachter}]{he2022fundamentals}
+\bibinfo{author}{He, S.}, \bibinfo{author}{Manela, A.}, \bibinfo{author}{Ross,
+  O.}, \bibinfo{author}{von Wachter, V.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{Fundamentals of Perpetual Futures}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.4301150},
+  \DOIprefix\doi{10.2139/ssrn.4301150}.
+%Type = Misc
+\bibitem[{{Hydromancer}(2026)}]{hydromancer2026reservoir}
+\bibinfo{author}{{Hydromancer}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Hyperliquid reservoir: Hyperliquid market data
+  (trades, order books, liquidations and positions)}.
+\newblock \bibinfo{howpublished}{Hugging Face dataset, licence CC BY 4.0}.
+\newblock \URLprefix
+  \url{https://huggingface.co/datasets/Hydromancer/hyperliquid-reservoir}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026a)}]{hyperliquid2026api}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}a.
+\newblock \bibinfo{title}{Hyperliquid docs: {API}}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/for-developers/api}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026b)}]{hyperliquid2026adl}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}b.
+\newblock \bibinfo{title}{Hyperliquid docs: Auto-deleveraging}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/trading/auto-deleveraging}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026c)}]{hyperliquid2026liquidations}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}c.
+\newblock \bibinfo{title}{Hyperliquid docs: Liquidations}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/trading/liquidations}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{Hyperliquid}(2026d)}]{hyperliquid2026hlp}
+\bibinfo{author}{{Hyperliquid}}, \bibinfo{year}{2026}d.
+\newblock \bibinfo{title}{Hyperliquid docs: Protocol vaults}.
+\newblock \bibinfo{howpublished}{Online documentation}.
+\newblock \URLprefix
+  \url{https://hyperliquid.gitbook.io/hyperliquid-docs/vaults/protocol-vaults}.
+  \bibinfo{note}{accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Kamps and Kleinberg(2018)}]{kamps2018moon}
+\bibinfo{author}{Kamps, J.}, \bibinfo{author}{Kleinberg, B.},
+  \bibinfo{year}{2018}.
+\newblock \bibinfo{title}{{To the moon: defining and detecting cryptocurrency
+  pump-and-dumps}}.
+\newblock \bibinfo{journal}{Crime Science} \bibinfo{volume}{7}.
+\newblock \DOIprefix\doi{10.1186/s40163-018-0093-5}.
+%Type = Article
+\bibitem[{Kyle and Viswanathan(2008)}]{kyle2008define}
+\bibinfo{author}{Kyle, A.S.}, \bibinfo{author}{Viswanathan, S.},
+  \bibinfo{year}{2008}.
+\newblock \bibinfo{title}{{How to Define Illegal Price Manipulation}}.
+\newblock \bibinfo{journal}{American Economic Review} \bibinfo{volume}{98},
+  \bibinfo{pages}{274--279}.
+\newblock \DOIprefix\doi{10.1257/aer.98.2.274}.
+%Type = Misc
+\bibitem[{{L2BEAT}(2026)}]{l2beat2026hyperliquid}
+\bibinfo{author}{{L2BEAT}}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{Hyperliquid: project page}.
+\newblock
+  \bibinfo{howpublished}{\url{https://l2beat.com/layer2s/projects/hyperliquid}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Article
+\bibitem[{Lee et~al.(2013)Lee, Eom and Park}]{lee2013microstructure}
+\bibinfo{author}{Lee, E.J.}, \bibinfo{author}{Eom, K.S.},
+  \bibinfo{author}{Park, K.S.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{{Microstructure-based manipulation: Strategic
+  behavior and performance of spoofing traders}}.
+\newblock \bibinfo{journal}{Journal of Financial Markets} \bibinfo{volume}{16},
+  \bibinfo{pages}{227--252}.
+\newblock \DOIprefix\doi{10.1016/j.finmar.2012.05.004}.
+%Type = Article
+\bibitem[{Li et~al.(2025)Li, Shin and Wang}]{li2025cryptocurrency}
+\bibinfo{author}{Li, T.}, \bibinfo{author}{Shin, D.}, \bibinfo{author}{Wang,
+  B.}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{{Cryptocurrency Pump-and-Dump Schemes}}.
+\newblock \bibinfo{journal}{Journal of Financial and Quantitative Analysis}
+  \bibinfo{volume}{60}, \bibinfo{pages}{3622--3659}.
+\newblock \DOIprefix\doi{10.1017/s0022109025000201}.
+%Type = Article
+\bibitem[{Lim(2026)}]{lim2026anatomy}
+\bibinfo{author}{Lim, B.C.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{Anatomy of a crypto cascade: minute-level evidence
+  from the October 2025 crash}}.
+\newblock \bibinfo{journal}{International Journal of Blockchains and
+  Cryptocurrencies} \bibinfo{volume}{7}, \bibinfo{pages}{374--400}.
+\newblock \DOIprefix\doi{10.1504/ijbc.2026.157782}.
+%Type = Misc
+\bibitem[{Liu and Zhu(2022)}]{liu2022fighting}
+\bibinfo{author}{Liu, Z.}, \bibinfo{author}{Zhu, H.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{Fighting sybils in airdrops}.
+\newblock \bibinfo{howpublished}{arXiv preprint arXiv:2209.04603}.
+\newblock \URLprefix \url{https://arxiv.org/abs/2209.04603}.
+%Type = Inproceedings
+\bibitem[{Meiklejohn et~al.(2013)Meiklejohn, Pomarole, Jordan, Levchenko,
+  McCoy, Voelker and Savage}]{meiklejohn2013fistful}
+\bibinfo{author}{Meiklejohn, S.}, \bibinfo{author}{Pomarole, M.},
+  \bibinfo{author}{Jordan, G.}, \bibinfo{author}{Levchenko, K.},
+  \bibinfo{author}{McCoy, D.}, \bibinfo{author}{Voelker, G.M.},
+  \bibinfo{author}{Savage, S.}, \bibinfo{year}{2013}.
+\newblock \bibinfo{title}{{A fistful of bitcoins}}, in:
+  \bibinfo{booktitle}{Proceedings of the 2013 conference on Internet
+  measurement conference}, pp. \bibinfo{pages}{127--140}.
+\newblock \DOIprefix\doi{10.1145/2504730.2504747}.
+%Type = Article
+\bibitem[{Putniņš(2011)}]{putnins2012market}
+\bibinfo{author}{Putniņš, T.J.}, \bibinfo{year}{2011}.
+\newblock \bibinfo{title}{{Market manipulation: a survey}}.
+\newblock \bibinfo{journal}{Journal of Economic Surveys} \bibinfo{volume}{26},
+  \bibinfo{pages}{952--967}.
+\newblock \DOIprefix\doi{10.1111/j.1467-6419.2011.00692.x}.
+%Type = Inproceedings
+\bibitem[{Qin et~al.(2021)Qin, Zhou, Livshits and Gervais}]{qin2021attacking}
+\bibinfo{author}{Qin, K.}, \bibinfo{author}{Zhou, L.},
+  \bibinfo{author}{Livshits, B.}, \bibinfo{author}{Gervais, A.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Attacking the DeFi Ecosystem with Flash Loans for
+  Fun and Profit}}, in: \bibinfo{booktitle}{Financial Cryptography and Data
+  Security}, pp. \bibinfo{pages}{3--32}.
+\newblock \DOIprefix\doi{10.1007/978-3-662-64322-8_1}.
+%Type = Article
+\bibitem[{Saito and Rehmsmeier(2015)}]{saito2015precision}
+\bibinfo{author}{Saito, T.}, \bibinfo{author}{Rehmsmeier, M.},
+  \bibinfo{year}{2015}.
+\newblock \bibinfo{title}{{The Precision-Recall Plot Is More Informative than
+  the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets}}.
+\newblock \bibinfo{journal}{PLOS ONE} \bibinfo{volume}{10},
+  \bibinfo{pages}{e0118432}.
+\newblock \DOIprefix\doi{10.1371/journal.pone.0118432}.
+%Type = Article
+\bibitem[{Tao et~al.(2022)Tao, Day, Ling and Drapeau}]{tao2022detecting}
+\bibinfo{author}{Tao, X.}, \bibinfo{author}{Day, A.}, \bibinfo{author}{Ling,
+  L.}, \bibinfo{author}{Drapeau, S.}, \bibinfo{year}{2022}.
+\newblock \bibinfo{title}{{On detecting spoofing strategies in high-frequency
+  trading}}.
+\newblock \bibinfo{journal}{Quantitative Finance} \bibinfo{volume}{22},
+  \bibinfo{pages}{1405--1425}.
+\newblock \DOIprefix\doi{10.1080/14697688.2022.2059390}.
+%Type = Misc
+\bibitem[{{The Block}(2025a)}]{theblock2025jelly}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}a.
+\newblock \bibinfo{title}{Hyperliquid delists {JELLYJELLY} memecoin amid whale
+  manipulation fiasco}.
+\newblock \bibinfo{howpublished}{\url{https://www.theblock.co/post/348314}}.
+\newblock \bibinfo{note}{Published 26 March 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Block}(2025b)}]{theblock2025popcat}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}b.
+\newblock \bibinfo{title}{Hyperliquid pauses deposits and withdrawals amid
+  {POPCAT} trading scheme speculation}.
+\newblock
+  \bibinfo{howpublished}{\url{https://www.theblock.co/news/defi/2025-11-12-hyperliquid-pauses-deposits-withdrawals-popcat-trading-scheme-speculation-378606}}.
+\newblock \bibinfo{note}{Published 12 November 2025. Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Block}(2025c)}]{theblock2025xpl}
+\bibinfo{author}{{The Block}}, \bibinfo{year}{2025}c.
+\newblock \bibinfo{title}{Hyperliquid to introduce new safeguards following
+  crypto whale-driven {XPL} pre-market liquidations}.
+\newblock \bibinfo{howpublished}{\url{https://www.theblock.co/post/368486}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Misc
+\bibitem[{{The Defiant}(2025)}]{defiant2025xpl}
+\bibinfo{author}{{The Defiant}}, \bibinfo{year}{2025}.
+\newblock \bibinfo{title}{Whale trades on {Hyperliquid} wipe out {XPL} order
+  book triggering mass liquidations}.
+\newblock
+  \bibinfo{howpublished}{\url{https://thedefiant.io/news/defi/whale-trades-on-hyperliquid-wipe-out-xpl-order-book-triggering-mass-liquidations}}.
+\newblock \bibinfo{note}{Accessed 3 December 2026}.
+%Type = Inproceedings
+\bibitem[{Victor(2020)}]{victor2020address}
+\bibinfo{author}{Victor, F.}, \bibinfo{year}{2020}.
+\newblock \bibinfo{title}{{Address Clustering Heuristics for Ethereum}}, in:
+  \bibinfo{booktitle}{Financial Cryptography and Data Security}, pp.
+  \bibinfo{pages}{617--633}.
+\newblock \DOIprefix\doi{10.1007/978-3-030-51280-4_33}.
+%Type = Inproceedings
+\bibitem[{Victor and Weintraud(2021)}]{victor2021detecting}
+\bibinfo{author}{Victor, F.}, \bibinfo{author}{Weintraud, A.M.},
+  \bibinfo{year}{2021}.
+\newblock \bibinfo{title}{{Detecting and Quantifying Wash Trading on
+  Decentralized Cryptocurrency Exchanges}}, in: \bibinfo{booktitle}{Proceedings
+  of the Web Conference 2021}, pp. \bibinfo{pages}{23--32}.
+\newblock \DOIprefix\doi{10.1145/3442381.3449824}.
+%Type = Inproceedings
+\bibitem[{Xi et~al.(2024)Xi, Wang and Pattabiraman}]{xi2024pomabuster}
+\bibinfo{author}{Xi, R.}, \bibinfo{author}{Wang, Z.},
+  \bibinfo{author}{Pattabiraman, K.}, \bibinfo{year}{2024}.
+\newblock \bibinfo{title}{{POMABuster: Detecting Price Oracle Manipulation
+  Attacks in Decentralized Finance}}, in: \bibinfo{booktitle}{2024 IEEE
+  Symposium on Security and Privacy (SP)}, pp. \bibinfo{pages}{3923--3942}.
+\newblock \DOIprefix\doi{10.1109/sp54263.2024.00257}.
+%Type = Inproceedings
+\bibitem[{Xu and Livshits(2019)}]{xu2019anatomy}
+\bibinfo{author}{Xu, J.}, \bibinfo{author}{Livshits, B.}, \bibinfo{year}{2019}.
+\newblock \bibinfo{title}{The anatomy of a cryptocurrency pump-and-dump
+  scheme}, in: \bibinfo{booktitle}{Proceedings of the 28th USENIX Security
+  Symposium}, pp. \bibinfo{pages}{1609--1625}.
+\newblock \URLprefix \url{https://arxiv.org/abs/1811.10109}.
+%Type = Misc
+\bibitem[{Zhang and Wang(2026)}]{zhang2026anatomy}
+\bibinfo{author}{Zhang, T.}, \bibinfo{author}{Wang, S.}, \bibinfo{year}{2026}.
+\newblock \bibinfo{title}{{The Anatomy of Liquidation Cascades: Account-Level
+  Evidence from a Transparent Perpetual Futures Market}}.
+\newblock \bibinfo{howpublished}{SSRN Working Paper}.
+\newblock \URLprefix \url{https://doi.org/10.2139/ssrn.7718598},
+  \DOIprefix\doi{10.2139/ssrn.7718598}.
+%Type = Inproceedings
+\bibitem[{Zhou et~al.(2023)Zhou, Xiong, Ernstberger, Chaliasos, Wang, Wang,
+  Qin, Wattenhofer, Song and Gervais}]{zhou2023sok}
+\bibinfo{author}{Zhou, L.}, \bibinfo{author}{Xiong, X.},
+  \bibinfo{author}{Ernstberger, J.}, \bibinfo{author}{Chaliasos, S.},
+  \bibinfo{author}{Wang, Z.}, \bibinfo{author}{Wang, Y.}, \bibinfo{author}{Qin,
+  K.}, \bibinfo{author}{Wattenhofer, R.}, \bibinfo{author}{Song, D.},
+  \bibinfo{author}{Gervais, A.}, \bibinfo{year}{2023}.
+\newblock \bibinfo{title}{{SoK: Decentralized Finance (DeFi) Attacks}}, in:
+  \bibinfo{booktitle}{2023 IEEE Symposium on Security and Privacy (SP)}, pp.
+  \bibinfo{pages}{2444--2461}.
+\newblock \DOIprefix\doi{10.1109/sp46215.2023.10179435}.
+
+\end{thebibliography}

@@ -1,0 +1,84 @@
+\documentclass[review,authoryear,12pt]{elsarticle}
+
+\usepackage{amsmath}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{graphicx}
+\usepackage{placeins}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1\textwidth}}
+\newcolumntype{R}[1]{>{\raggedleft\arraybackslash}p{#1\textwidth}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1\textwidth}}
+\usepackage[hidelinks]{hyperref}
+\usepackage{xurl}
+
+\journal{International Review of Financial Analysis}
+
+\sloppy
+\setlength{\tabcolsep}{3pt}
+\begin{document}
+
+\begin{frontmatter}
+
+\title{Do label-free screens catch liquidation manipulation?\\Public account data from a perpetual-futures exchange}
+
+\author[buv]{Quang-Vinh Dang\corref{cor1}\fnref{fn1}}
+\ead{vinh.dq4@buv.edu.vn}
+
+\affiliation[buv]{organization={British University Vietnam},
+  city={Hung Yen},
+  country={Vietnam}}
+
+\cortext[cor1]{Corresponding author}
+\fntext[fn1]{ORCID: 0000-0002-3877-8024}
+
+\begin{abstract}
+Perpetual-futures exchanges close under-margined accounts by forced sale, and a thin market can let an account profit from the closures it causes. Press and analyst reports allege five such episodes on Hyperliquid, four of which can be scored with account-level data. We ask which label-free screens rank the accounts behind them and what alarm load they impose. A timing-coincidence test ranks no labelled account in the top five of an event hour and rejects 4--11\% of background accounts at the 1\% level. A rule that alarms when one of the two largest accounts in a coin-hour is younger than $D$ days, in coin-hours whose largest account traded at least 1 million USD, fires on all four episodes at $D=3$, with a one-sided 95\% lower bound on recall of 0.47. It raises about five alarms a day, against 129 for size alone. A two-stage ring screen recovers three press-alleged episodes in its search and flags its two calibration cases and one further cluster. For the XPL episode of April 2026, net cash out of 2.8 million USD and bad debt of 0.6 million USD match press reports. The screens are tuned on the labelled cases, so they are candidates for testing rather than validated detectors.
+\end{abstract}
+
+\begin{highlights}
+\item Timing-coincidence tests miss labelled accounts and flag background accounts
+\item Account age and size fire on all four scorable episodes at three days
+\item The age rule raises about five coin-hour alarms a day, versus 129
+\item A ring-level screen flags its calibration cases and one further cluster
+\item Public data pitfalls: truncated histories, look-ahead prices, deposit contracts
+\end{highlights}
+
+\begin{keyword}
+Liquidation \sep Market manipulation \sep Perpetual futures \sep Decentralised exchanges \sep Surveillance \sep Hyperliquid \\
+JEL: G14 \sep G18 \sep G23 \sep K22
+\end{keyword}
+
+\end{frontmatter}
+
+\input{sections/01_intro}
+\input{sections/02_literature}
+\input{sections/03_setting}
+\input{sections/04_data}
+\input{sections/05_design}
+\input{sections/06_results}
+\input{sections/07_discussion}
+\input{sections/08_conclusion}
+
+\section*{Data availability}
+
+The code and the derived tables are available in the public repository at \url{https://github.com/vinhqdang/quantitative_trading}, in the folders experiments/hyperliquid and results/hyperliquid. The raw data come from public sources. The Hydromancer Reservoir dataset is licensed under CC BY 4.0. The Hyperliquid public information API supplied the account-level fills, orders and ledger updates. The node-data mirrors on Hugging Face supply the 2025 episodes, whose licence is not stated. The same files are also held in the venue's requester-pays bucket.
+
+\section*{Funding}
+
+This research did not receive any specific grant from funding agencies in the public, commercial or not-for-profit sectors.
+
+\section*{Declaration of competing interest}
+
+The author has no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+
+\section*{CRediT authorship contribution statement}
+
+Quang-Vinh Dang: Conceptualization, Methodology, Software, Formal analysis, Data curation, Visualization, Writing -- original draft, Writing -- review \& editing.
+
+\appendix
+\input{sections/09_appendix}
+
+\bibliographystyle{elsarticle-harv}
+\bibliography{references}
+
+\end{document}

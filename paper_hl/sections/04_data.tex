@@ -1,0 +1,71 @@
+\section{Data, episodes and sources}
+\label{sec:data}
+
+\subsection{Sources and coverage}
+
+Three free sources supply the account-level data. Node-trade and node-fills mirrors on Hugging Face hold the fills of March and August 2025 with both counterparties. Their licence is not stated, and the same files are held in the venue's requester-pays bucket. Hydromancer's Reservoir dataset holds perpetual fills from 18 November 2025 to 17 November 2026, and liquidation fills from 28 July 2025 \citep{hydromancer2026reservoir}. Its licence is CC BY 4.0. The public information API returns per-account fills, historical orders and non-funding ledger updates, at most about 2,000 rows per call, so each account was paged to its full history \citep{hyperliquid2026api}.
+
+The coverage differs by source. Market fills from Reservoir cover twelve months, and the liquidation record covers 15.7 months. The free sources hold executed trades only. Orders and cancellations are in a requester-pays archive, so a bid that is placed and then pulled cannot be followed in full. Each trade appears once under each of its two accounts. The node-trade records list the buyer first, and the side field gives the aggressor's side. Position continuity supports this reading: 77\% of consecutive fills are continuous under it, against 47\% under the other reading. Only the taker side of a fill enters signed flow.
+
+\subsection{Episodes}
+
+Table~\ref{tab:episodes} lists the five episodes. Four are alleged in press and analyst reports, and their labelled accounts come from those reports. The fifth, XPL on 2 April 2026, was recovered by the liquidation search. Press reports published in April 2026 describe it as well, so it is not new, but its seven accounts are labelled from the press and scored in the same way. The labels are allegations, and the episodes are called alleged throughout. Table~\ref{tab:footprints} summarises what each episode looks like in the data.
+
+\begin{table}[tbp]
+\centering
+\caption{Alleged episodes, windows, labels and data}\label{tab:episodes}
+\footnotesize
+\begin{tabular}{@{}L{0.14}L{0.12}L{0.27}L{0.12}L{0.24}@{}}
+\toprule
+Episode & Window (UTC) & Press account & Labelled accounts & Data used \\
+\midrule
+JELLY & 25--26 Mar 2025 & Arkham; The Block. Short passed to the vault; perpetual delisted & 3 named & Node-trade mirror \\
+XPL (Aug) & 26 Aug 2025, 21:50 & The Block; The Defiant. Thin book bought; shorts liquidated & 1 named, 3 unnamed & Node-fills mirror \\
+POPCAT & 12 Nov 2025, 15:51--15:58 & Cointelegraph; The Block. About 19 wallets; bid removed & 27 (liquidation record) & Liquidations and API; background 18--24 Nov \\
+FARTCOIN & 8 Apr 2026, 23:00--\allowbreak 23:52 & BeInCrypto; CoinDesk. Four wallets; 145.24 M token long & 4 & Reservoir \\
+XPL (Apr) & 2 Apr 2026, 21:10 & Arkham, via CoinRemark and CoinEdition; found by the search & 7 & Reservoir and API \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Press accounts are in Section~\ref{sec:sources}. The press dates FARTCOIN 9 April; the fills are 8 April UTC.
+\end{table}
+
+\begin{table}[tbp]
+\centering
+\caption{Footprints of the episodes in the data}\label{tab:footprints}
+\footnotesize
+\begin{tabular}{@{}L{0.14}L{0.41}L{0.41}@{}}
+\toprule
+Episode & Build-up & Exit and liquidation \\
+\midrule
+JELLY & Positions passed between ring accounts; 94\% of the short's 4.31 M USD traded with two partners; the longs placed no taker fills in the attack hour & Large short taken by the liquidator sub-vault; perpetual delisted \\
+XPL (Aug) & One large account buying through a thin pre-launch book & Shorts liquidated, as the press reports \\
+POPCAT & Accounts funded within minutes; bid walls of 1.4 to 1.9 M USD per order placed 15:24--15:33 UTC & Funds moved out 15:29--15:34 UTC and walls cancelled; ring closed 15:51:48--15:52:16 UTC; vault liquidator took 21.3 M USD at 16:08 \\
+FARTCOIN & Four accounts first seen 16:21--22:48 UTC on 8 April; longs of 33.4 to 39.5 M tokens & Liquidated 23:00--23:52 UTC, mostly through the order book, not through ADL \\
+XPL (Apr) & Seven accounts 0.1 to 1.5 days old, each funded by one USDC deposit; 15.1 M USD bought in the seven days before liquidation & 4.4 M USD withdrawn 20:35:06--20:39:50 UTC; liquidated 21:10:52--21:10:58 UTC, 94\% closed by ADL \\
+\bottomrule
+\end{tabular}
+\par\vspace{2pt}\footnotesize Notes: Ring and liquidation times are UTC. The FARTCOIN liquidation route in the press (ADL) differs from the fills (order book), and the fills are used here.
+\end{table}
+
+\subsection{Source verification}
+\label{sec:sources}
+
+All press sources were accessed on 3 December 2026. For each episode, we state what the press reports, which outlets and dates we rely on, which of its numbers we use, and where the data and the press differ.
+
+\textit{JELLY.} Arkham \citep{arkham2025jelly} and The Block \citep{theblock2025jelly} report on 26 March 2025 that one account placed a large short, that the position was passed to the liquidation vault while linked accounts bought the spot token, and that the perpetual was delisted by validator vote. Arkham names three accounts, which we label. The 4.31 M USD traded by the short is measured over 25 March 09:00 to 26 March 16:00 UTC.
+
+\textit{XPL, August 2025.} The Block \citep{theblock2025xpl} and The Defiant \citep{defiant2025xpl} report that a few wallets bought through a thin pre-launch book, that the price rose from about 0.6 to 2.5 within minutes, and that shorts were liquidated. One wallet, 0xb9c0, is named in an X post by the analytics account Lookonchain, as the press reports it. The other three of the four wallets are not named, so only one account is labelled. The scores use fills, not the press price path.
+
+\textit{POPCAT.} Cointelegraph \citep{cointelegraph2025popcat} and The Block \citep{theblock2025popcat} report on 12 November 2025 about 19 funded wallets that built a leveraged long, removed the bid that supported it and were liquidated onto the vault. The public record gives other counts for the same ring. The API history holds 26 candidate accounts, of which 21 were funded with 130k to 178k USD each within eight minutes (14:36 to 14:44 UTC). The liquidation record holds 28 accounts including the vault's liquidator, 27 once the liquidator is excluded, and 24 of them traded on the day. We do not know which counting rule the press used, so the label set is the liquidation-record cluster.
+
+\textit{FARTCOIN.} BeInCrypto \citep{beincrypto2026fartcoin} and CoinDesk \citep{coindesk2026fartcoin}, on 9 April 2026, report that four wallets built a long of 145.24 M tokens that was liquidated, with a loss of about 1.5 M USD to the vault and ADL. BeInCrypto and CoinDesk attribute the token figure to PeckShield, and CoinDesk calls it on-chain data. We did not read a PeckShield source and do not cite it. Our fills show the four positions closed through the order book, with no ADL and bad debt of about 0.26 M USD. We report this discrepancy and use the fills. CoinDesk names the wallets 0x511c and 0x71c97d, which are among our labels.
+
+\textit{XPL, April 2026.} Arkham's post of 3 April 2026 reports seven coordinated accounts that deposited a combined 1.85 M USD, pushed XPL up with leveraged longs, withdrew 4.63 M USD and gained about 2.78 M USD, leaving about 0.6 M USD of losses to the HLP vault. CoinRemark \citep{coinremark2026xpl} and CoinEdition \citep{coinedition2026xpl} report the post, and CoinEdition states that no coordination has been confirmed. The liquidation search recovered this episode without using these reports, and we checked them afterwards. Our figures match on the deposits (1.85 M USD) and the bad debt (0.61 M USD). Our 4.40 M USD of withdrawals falls in the two hours before liquidation, against 4.63 M in the report. The 2.78 M USD is net cash out over 30 days, which is a measure of cash flow and not of profit.
+
+\textit{XPL, November 2026.} ChainCatcher reports on 1 November 2026 that the XPL flash crash cost the HLP treasury about 556,000 USD and that 12 wallets withdrew margin in advance \citep{chaincatcher2026xpla}. On 2 November 2026 it reports 16 associated wallets with the same behaviour, and the analysis it quotes, by Quote Markets, finds no direct evidence that these wallets caused the crash \citep{chaincatcher2026xplb}. No manipulation is alleged in either report. Our cluster of 15 accounts is kept as a negative case.
+
+\subsection{Liquidation record and deposit channels}
+
+The liquidation search and the ring screen use the account ages and seven-day ledgers of 5,522 liquidated accounts, which were fetched from the API. Deposits through the CoreDepositWallet and the bridge solver are treated as deposit infrastructure, not as funding, as Section~\ref{sec:design} explains. Appendix A describes the treatment and the pitfalls it avoids.
+
+\FloatBarrier
