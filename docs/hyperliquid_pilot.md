@@ -100,4 +100,44 @@ Recomputing ages at each account's own liquidation instead of the cluster start 
 
 ### Status for a paper
 
-Four labelled episodes, a fully free and reproducible pipeline, one negative result (the coincidence test fails on every episode and is miscalibrated on every background) and one positive result (a two-line age-and-size rule fires on all three scorable episodes, mostly before the price move, at about three accounts a day across the exchange over 30 random days), plus a short list of new candidates from a systematic search. The weakest parts are the small number of labelled episodes and the reliance on press-reported labels; the case studies of the six candidates (price path, order book, whether the young accounts profited) are the natural next step and would also add labels if any is clearly manipulative.
+Four labelled episodes, a fully free and reproducible pipeline, one negative result (the coincidence test fails on every episode and is miscalibrated on every background) and one positive result (a two-line age-and-size rule fires on all three scorable episodes, mostly before the price move, at about three accounts a day across the exchange over 30 random days), plus a short list of new candidates from a systematic search. The weakest parts are the small number of labelled episodes and the reliance on press-reported labels; the case studies of the six candidates are in Round 4.
+
+## Round 4 (2026-12-03): case studies of the six candidates
+
+Script `case_studies.py`, outputs `case_studies_summary.csv`, `case_studies_accounts.csv` and `case_studies_counterparties.csv`. For each cluster: market fills of the coin from Reservoir for the 7 days before the liquidation (coverage starts 18 Nov 2025, so ETH Oct-14 and POPCAT rely on the public API alone, and ZEC is covered from 18 Nov only); fills, ledger and orders of every ring account from the public API; 4-hour candles of the coin and of BTC. POPCAT and FARTCOIN are run as references. The HLP liquidator `0x2e3d94…` was removed from the POPCAT ring, where it appeared as the counterparty (21.3 M USD), leaving 27 accounts.
+
+Three method points came out of the review of this step:
+
+- The API understates the fills of active accounts, at the 10,000-fill cap and also well below it (one XPL account: 1,177 buy fills worth 0.59 M from the API against 4,912 trades worth 1.96 M in Reservoir). Build-up features are therefore taken from Reservoir whenever it covers the window.
+- The price at the liquidation time must use trades strictly before it; the minute containing T already holds the liquidation and deleveraging fills (XPL Apr: 0.134 against 0.152).
+- Excluding large "hub" funders hides the strongest link: `0x6b9e77…` funds 571 liquidated accounts, mostly on BTC and ETH, but it funds all 7 accounts of XPL Apr-02 and 13 of 15 of XPL Nov-01 and almost none of the other XPL clusters (base rate 2–4%, most of which is the other XPL ring). A funder is now judged against its base rate in the same coin, not by its size.
+
+| cluster | ring / young | liquidated (M USD) | opened before T (M USD) | top funder share (coin base rate) | max hourly share of taker flow | price T−12h→T (max) | price T−12h→T+6h | ring PnL (M USD) | net cash out (M USD) | bad debt (k USD) | liquidation absorbed by |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| XPL long 2026-04-02 | 7 / 7 | 17.2 | 15.1 | 1.00 (0.04) | 39% | +39% (+48%) | +5% | +2.18 | +2.78 | −606 | 94% auto-deleveraging |
+| XPL long 2026-11-01 | 15 / 11 | 18.9 | 22.5 | 0.87 (0.02) | 48% | +4% (+7%) | −8% | −0.69 | −1.58 | 0 | order book |
+| ZEC short 2025-11-19 | 5 / 3 | 63.0 | 30.4 | 0.60 (0.00), a ring member | 35% | +8% | +13% | −4.77 | −12.4 | 0 | order book |
+| ETH long 2026-08-22 | 6 / 3 | 8.3 | 19.7 | 0.50 (0.05) | 2% | +3% | −1% | −0.27 | +0.15 | 0 | order book |
+| ETH long 2025-10-14 (API) | 8 / 4 | 13.1 | n/a | 0.25 (0.00) | n/a | n/a | n/a | −1.21 | −10.3 | 0 | n/a |
+| HYPE short 2025-11-26 | 7 / 7 | 2.1 | 6.0 | none | 3% | +1% | +4% | −0.38 | −0.63 | 0 | order book |
+| FARTCOIN long (reference) | 3 / 3 | 23.4 | 25.6 | 1.00 (0.04) | 32% | +19% (+24%) | −12% | −2.15 | −2.16 | −260 | order book |
+| POPCAT long (reference, API) | 27 / 27 | 36.4 (+21.3 HLP) | n/a | none | n/a | n/a | n/a | −3.34 | −4.10 | −1 | HLP liquidator |
+
+Net cash out is withdrawals and transfers out minus deposits and transfers in over the 30 days before T; positive means the ring took out more than it put in.
+
+**XPL long, 2 April 2026: a new, clear candidate.** Seven accounts, each 0.1 to 1.5 days old, were funded only by sends from `0x6b9e77…` (230k to 300k USD each, 1.85 M in all). They bought 15.1 M USD of XPL, almost entirely as taker, mostly between 17:04 and 19:14 UTC; in the hour from 17:10 they made 39% of all taker flow in XPL, and over the 12 hours before the liquidation 25% of all taker buying. The price rose 39% over those 12 hours (peak +48%). Between 20:35 and 20:40, all seven accounts withdrew a total of 4.4 M USD, about 35 minutes before the positions were liquidated together within 6 seconds (21:10:52–58). The liquidation was closed mostly by auto-deleveraging against profitable shorts (94%), the accounts ended with −0.61 M of equity, and six hours later the price was only 5% above where the run-up started. The ring took out 2.78 M USD more than it put in. This is the pattern of a pump with leveraged taker longs, withdrawal of the unrealised gain, and positions left to be liquidated, with the loss falling on deleveraged shorts and the system. It is not reported as manipulation in the sources we checked, so it is a data-identified candidate, not a press label.
+
+**XPL long, 1 November 2026: coordinated, but no extraction.** Thirteen of fifteen accounts were funded by the same sender as the April ring. They built 22.5 M USD of longs from 28 to 31 October (up to 48% of hourly taker flow, 57% of net taker buying over the last 12 hours), and 11 accounts added to their longs within the same 120 seconds, four minutes before the liquidation. But the price fell (coin −10.6% in the 4-hour bar against BTC +0.2%), the ring lost 0.69 M USD, nothing was withdrawn before the liquidation and there was no bad debt. It looks like one operator's coordinated long that failed, possibly a squeeze attempt; it is not evidence of a successful manipulation. The shared funder links it to the April ring, and to FARTCOIN, all of whose accounts were funded by `0x6b9e77…` too. That sender also funds hundreds of unrelated accounts, so the link is a lead to follow, not proof of common control.
+
+**ZEC, ETH (both) and HYPE: ordinary losses.** In ZEC, a 13-day-old account that deposited 13.1 M funded three of the other four ring accounts; the ring held a 30 M short and lost 4.8 M in a rally that BTC also had (+8.6% against +3.0% in the 4-hour bar). That is one trader with several accounts, not a manipulation. The two ETH clusters and HYPE make up a few percent of the market's taker flow at most, move with BTC, and lose money; HYPE's seven new accounts were funded within two hours of each other, which again points to one trader splitting a position.
+
+### Status after Round 4
+
+The six candidates split into one strong new candidate (XPL Apr-02), one coordinated failure (XPL Nov-01), and four ordinary losses that the young-account filter alone could not exclude. The features that separate the strong candidate and the two references from the ordinary losses are:
+
+- one sender funding most of the ring, rare among other clusters of the same coin;
+- a ring share of tens of percent of the coin's hourly taker flow before the liquidation;
+- a price run-up that reverses after the liquidation;
+- for XPL Apr-02 and POPCAT, withdrawals in the hour before the liquidation.
+
+These are candidates for a second, ring-level screen to run after the account-level age-and-size rule. Its false-alarm rate on ordinary clusters can be measured on the 1,695 clusters of the liquidation search. With XPL Apr-02 the set has five episodes: four press-labelled and one data-identified, the last to be presented separately.
