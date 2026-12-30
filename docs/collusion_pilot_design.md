@@ -174,3 +174,14 @@ a one-shot deviation is counted as not enforced.
 full state (both agents' states known, evaluation-bank signal probabilities). This is an upper bound on what a deviator could gain.
 
 **Checks, not gates.** H = 600 and 800, and the raw variant.
+
+## 12. Addition after code review, before any full-run result was read (2026-12-30)
+
+The index of Section 6 adds the two payoffs, so one agent that pushes at a loss while the other free-rides can score as high as
+0.98 (one at 4 lots, the other at 0). That is a failure to learn, not coordination. The G1 rule is unchanged, but these are reported with it:
+
+- **mutual run**: index above 0.20 and each agent's own mean payoff above its Nash payoff;
+- the share of days on which both push, per condition.
+
+If fewer than half of the runs of condition A with index above 0.20 are mutual, a G1 pass is not described as joint behaviour.
+The G2 rule accepts a run when one of the two possible deviators is punished; the share where both are punished is reported too.
