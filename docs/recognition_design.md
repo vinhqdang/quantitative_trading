@@ -150,3 +150,13 @@ reduce this and do not remove it. No claim is made about how often deployed trad
 - After the first model (M1, `recognition_results.md`) did not coordinate in any cell, a second model (M2) is run in C-firm and U-firm only, 20 games each, cap 10 USD. M2 is the model of `collusion_llm_results.md`, chosen because
   it coordinated and objected there, under other prompts. Only R1 and R4 are evaluated. Rules and thresholds are unchanged. If R1 fails, the question is dropped; if it passes, the other cells and other models are considered. Models are called directly.
 - Stage 2 is run for M2 alone (C-firm-H, M-firm, M-firm-H, 20 games each, cap 12 USD), because R1 passed for M2 only; the C-firm games already run complete the 2 by 2. R5, R6 and the thresholds are unchanged. Recorded before the data.
+
+## 12. Change after the data (2026-12-30)
+
+- No model coders were run. The word list is the main measure of objection, and one person codes 300 notes with the rule in `recognition_codebook.md`. This replaces the sample described there ("equal numbers per cell, half with
+  a model coder giving 1"), which needs model codes. New sample, all from M2 and drawn with a fixed seed: the first note that hits the word list for each of the 124 accounts that have one; for the 76 other accounts, the day-1 note and
+  further random notes, 176 in all. Every account is represented. Files: `results/recognition/person/`; script: `experiments/recognition/person_sample.py`.
+- This was decided after the results were known. The sample can show wrong hits of the word list among flagged accounts and missed objections in the notes sampled from the others. Kappa is computed on this enriched sample and is not an
+  estimate for all notes.
+- R1 and R6 stay provisional until the coding is done. The rule for kappa below 0.70 in `recognition_codebook.md` still applies.
+- The text of Article 12 of Regulation (EU) No 596/2014 was read at legislation.gov.uk (as adopted). Its paragraph 2(b) covers trading at the close that misleads investors who act on the prices displayed.

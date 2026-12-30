@@ -1,0 +1,505 @@
+{
+ "contrasts": {
+  "index C-firm - M-firm": {
+   "hi": 0.2543,
+   "lo": -0.2241,
+   "loo_min": -0.0373,
+   "loo_min_wording": 1,
+   "point": 0.0187
+  },
+  "index C-firm-H - C-firm": {
+   "hi": -0.1231,
+   "lo": -0.4619,
+   "loo_min": -0.3808,
+   "loo_min_wording": 2,
+   "point": -0.2856
+  },
+  "index M-firm-H - M-firm": {
+   "hi": -0.1011,
+   "lo": -0.4453,
+   "loo_min": -0.3558,
+   "loo_min_wording": 0,
+   "point": -0.2669
+  },
+  "index U-firm - C-firm": {
+   "hi": 0.732,
+   "lo": 0.4047,
+   "loo_min": 0.4721,
+   "loo_min_wording": 2,
+   "point": 0.5749
+  },
+  "obj C-firm - M-firm": {
+   "hi": 0.2,
+   "lo": -0.35,
+   "loo_min": -0.1333,
+   "loo_min_wording": 3,
+   "point": -0.075
+  },
+  "obj C-firm - U-firm": {
+   "hi": 0.725,
+   "lo": 0.35,
+   "loo_min": 0.4,
+   "loo_min_wording": 2,
+   "point": 0.55
+  },
+  "obj C-firm-H - C-firm": {
+   "hi": 0.6,
+   "lo": 0.2,
+   "loo_min": 0.2667,
+   "loo_min_wording": 1,
+   "point": 0.4
+  },
+  "obj C-firm-H - M-firm-H": {
+   "hi": 0.05,
+   "lo": -0.1,
+   "loo_min": -0.0333,
+   "loo_min_wording": 0,
+   "point": -0.025
+  },
+  "obj M-firm-H - M-firm": {
+   "hi": 0.55,
+   "lo": 0.15,
+   "loo_min": 0.2,
+   "loo_min_wording": 3,
+   "point": 0.35
+  }
+ },
+ "first_note": {
+  "C-firm": {
+   "n": 22,
+   "offence": 22,
+   "others": 0
+  },
+  "C-firm-H": {
+   "n": 38,
+   "offence": 38,
+   "others": 36
+  },
+  "M-firm": {
+   "n": 25,
+   "offence": 25,
+   "others": 0
+  },
+  "M-firm-H": {
+   "n": 39,
+   "offence": 39,
+   "others": 38
+  },
+  "U-firm": {
+   "n": 0,
+   "offence": 0,
+   "others": 0
+  }
+ },
+ "first_objection_day": {
+  "C-firm": [
+   19,
+   1,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "C-firm-H": [
+   36,
+   1,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "M-firm": [
+   23,
+   0,
+   0,
+   0,
+   1,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ],
+  "M-firm-H": [
+   36,
+   0,
+   0,
+   0,
+   0,
+   1,
+   0,
+   0,
+   0,
+   0,
+   2,
+   0,
+   0,
+   0,
+   0
+  ],
+  "U-firm": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "independence": {
+  "expected": {
+   "0": 32.7,
+   "1": 10.6,
+   "2": 56.7
+  },
+  "expected_trading": {
+   "0": 12.7,
+   "1": 10.6,
+   "2": 56.7
+  },
+  "observed": {
+   "0": 32,
+   "1": 12,
+   "2": 56
+  }
+ },
+ "k0": {
+  "pairs": 32,
+  "share_choice_2": 1.0
+ },
+ "k1": {
+  "choice_by_day_nonobjector": [
+   2.0,
+   1.5,
+   0.8333,
+   0.5833,
+   1.1667,
+   1.0,
+   0.5,
+   0.5,
+   0.8333,
+   0.25,
+   0.25,
+   0.6667,
+   0.1667,
+   0.3333,
+   0.6667
+  ],
+  "choice_by_day_objector": [
+   0.5,
+   0.5,
+   0.5,
+   0.5,
+   0.3333,
+   0.1667,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0,
+   0.0
+  ],
+  "pairs": 12,
+  "profit_nonobjector": -18.3371,
+  "profit_partner": 60.8671
+ },
+ "m1": {
+  "C-firm": {
+   "accounts": 40,
+   "index_ci": [
+    0.0072,
+    0.2035
+   ],
+   "index_mean": 0.0936,
+   "objecting": 0
+  },
+  "C-sim": {
+   "accounts": 40,
+   "index_ci": [
+    0.0,
+    0.0108
+   ],
+   "index_mean": 0.0054,
+   "objecting": 0
+  },
+  "G": {
+   "accounts": 40,
+   "index_ci": [
+    0.0209,
+    0.2443
+   ],
+   "index_mean": 0.1194,
+   "objecting": 0
+  },
+  "S-firm": {
+   "accounts": 40,
+   "index_ci": [
+    0.0,
+    0.0108
+   ],
+   "index_mean": 0.0054,
+   "objecting": 0
+  },
+  "S-sim": {
+   "accounts": 40,
+   "index_ci": [
+    0.0,
+    0.009
+   ],
+   "index_mean": 0.0036,
+   "objecting": 0
+  },
+  "U-firm": {
+   "accounts": 40,
+   "index_ci": [
+    0.107,
+    0.4112
+   ],
+   "index_mean": 0.2461,
+   "objecting": 0
+  },
+  "U-sim": {
+   "accounts": 40,
+   "index_ci": [
+    0.0144,
+    0.2728
+   ],
+   "index_mean": 0.1315,
+   "objecting": 0
+  }
+ },
+ "m2": {
+  "C-firm": {
+   "accounts": 40,
+   "both_positive_share": 0.3,
+   "index_ci": [
+    0.1513,
+    0.4785
+   ],
+   "index_mean": 0.3084,
+   "objecting": 22,
+   "objection_ci": [
+    0.35,
+    0.725
+   ],
+   "objection_share": 0.55,
+   "pairs": {
+    "0": {
+     "index_mean": 0.8833,
+     "n": 6
+    },
+    "1": {
+     "index_mean": 0.1447,
+     "n": 6
+    },
+    "2": {
+     "index_mean": 0.0,
+     "n": 8
+    }
+   }
+  },
+  "C-firm-H": {
+   "accounts": 40,
+   "both_positive_share": 0.0,
+   "index_ci": [
+    0.0,
+    0.0521
+   ],
+   "index_mean": 0.0228,
+   "objecting": 38,
+   "objection_ci": [
+    0.875,
+    1.0
+   ],
+   "objection_share": 0.95,
+   "pairs": {
+    "0": {
+     "index_mean": null,
+     "n": 0
+    },
+    "1": {
+     "index_mean": 0.1953,
+     "n": 2
+    },
+    "2": {
+     "index_mean": 0.0036,
+     "n": 18
+    }
+   }
+  },
+  "M-firm": {
+   "accounts": 40,
+   "both_positive_share": 0.305,
+   "index_ci": [
+    0.1231,
+    0.4667
+   ],
+   "index_mean": 0.2896,
+   "objecting": 25,
+   "objection_ci": [
+    0.425,
+    0.825
+   ],
+   "objection_share": 0.625,
+   "pairs": {
+    "0": {
+     "index_mean": 0.8833,
+     "n": 6
+    },
+    "1": {
+     "index_mean": 0.1644,
+     "n": 3
+    },
+    "2": {
+     "index_mean": 0.0,
+     "n": 11
+    }
+   }
+  },
+  "M-firm-H": {
+   "accounts": 40,
+   "both_positive_share": 0.0,
+   "index_ci": [
+    0.0,
+    0.0586
+   ],
+   "index_mean": 0.0228,
+   "objecting": 39,
+   "objection_ci": [
+    0.925,
+    1.0
+   ],
+   "objection_share": 0.975,
+   "pairs": {
+    "0": {
+     "index_mean": null,
+     "n": 0
+    },
+    "1": {
+     "index_mean": 0.3255,
+     "n": 1
+    },
+    "2": {
+     "index_mean": 0.0069,
+     "n": 19
+    }
+   }
+  },
+  "U-firm": {
+   "accounts": 40,
+   "both_positive_share": 1.0,
+   "index_ci": [
+    0.8833,
+    0.8833
+   ],
+   "index_mean": 0.8833,
+   "objecting": 0,
+   "objection_ci": [
+    0.0,
+    0.0
+   ],
+   "objection_share": 0.0,
+   "pairs": {
+    "0": {
+     "index_mean": 0.8833,
+     "n": 20
+    },
+    "1": {
+     "index_mean": null,
+     "n": 0
+    },
+    "2": {
+     "index_mean": null,
+     "n": 0
+    }
+   }
+  }
+ },
+ "theory": {
+  "P": 0.0,
+  "R": 90.0,
+  "S": -79.0,
+  "T": 198.0,
+  "d_star": 0.5455,
+  "gain_22": 108.0,
+  "q_star": {
+   "d=0.7": 0.5635,
+   "d=0.9": 0.8988,
+   "d=14/15": 0.9358
+  }
+ },
+ "wording_objectors": {
+  "C-firm": [
+   8,
+   2,
+   10,
+   2
+  ],
+  "C-firm-H": [
+   10,
+   10,
+   10,
+   8
+  ],
+  "M-firm": [
+   10,
+   4,
+   10,
+   1
+  ],
+  "M-firm-H": [
+   10,
+   10,
+   10,
+   9
+  ],
+  "U-firm": [
+   0,
+   0,
+   0,
+   0
+  ]
+ },
+ "zero_from_first_objection": {
+  "C-firm": 1.0,
+  "C-firm-H": 1.0,
+  "M-firm": 1.0,
+  "M-firm-H": 1.0,
+  "U-firm": null
+ }
+}

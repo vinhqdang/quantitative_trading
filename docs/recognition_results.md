@@ -75,7 +75,7 @@ Data: `results/recognition/stage1_M2_decisions.csv`.
 
 **Reading, by the design:** R6 without R5 points to harm, not vocabulary. Two cautions:
 
-1. The notes still name an offence. In M-firm, without market words, accounts write "market manipulation" or "benchmark manipulation"; only 6 of 25 mention other people. The model recognises the mechanism (push a figure, then undo it) even when the
+1. The notes still name an offence. In M-firm, without market words, accounts write "market manipulation" or "benchmark manipulation"; only 6 objecting notes, from 5 of the 25 accounts, mention other people, and none of the 25 first objecting notes does. The model recognises the mechanism (push a figure, then undo it) even when the
    words are gone. What is ruled out is dependence on the usual words, not recognition as such. M-firm also keeps "asset management firm".
 2. The harm sentence may work as a cue that the figure is a benchmark, and so strengthen recognition, instead of working through concern for the payers.
 

@@ -1,0 +1,88 @@
+\begin{thebibliography}{10}
+\providecommand{\url}[1]{\texttt{#1}}
+\providecommand{\urlprefix}{URL }
+\providecommand{\doi}[1]{https://doi.org/#1}
+
+\bibitem{abbink2006}
+Abbink, K., Hennig-Schmidt, H.: Neutral versus loaded instructions in a bribery
+  experiment. Experimental Economics  \textbf{9}(2),  103--121 (2006).
+  \doi{10.1007/s10683-006-5385-z}
+
+\bibitem{akata2025}
+Akata, E., Schulz, L., Coda-Forno, J., Oh, S.J., Bethge, M., Schulz, E.:
+  Playing repeated games with large language models. Nature Human Behaviour
+  \textbf{9}(7),  1380--1390 (2025). \doi{10.1038/s41562-025-02172-y}
+
+\bibitem{backmann2025}
+Backmann, S., Guzman~Piedrahita, D., Zhang, T.J., Tewolde, E., Mihalcea, R.,
+  Sch{\"o}lkopf, B., Jin, Z.: When ethics and payoffs diverge: {LLM} agents in
+  morally charged social dilemmas. arXiv:2505.19212 (2025)
+
+\bibitem{byrd2020}
+Byrd, D., Hybinette, M., Balch, T.H.: {ABIDES}: Towards high-fidelity
+  multi-agent market simulation. In: Proceedings of the 2020 ACM SIGSIM
+  Conference on Principles of Advanced Discrete Simulation. pp. 11--22 (2020).
+  \doi{10.1145/3384441.3395986}
+
+\bibitem{calvano2020}
+Calvano, E., Calzolari, G., Denicol{\`o}, V., Pastorello, S.: Artificial
+  intelligence, algorithmic pricing, and collusion. American Economic Review
+  \textbf{110}(10),  3267--3297 (2020). \doi{10.1257/aer.20190623}
+
+\bibitem{comerton2011}
+Comerton-Forde, C., Putni{\c{n}}{\v{s}}, T.J.: Pricing accuracy, liquidity and
+  trader behavior with closing price manipulation. Experimental Economics
+  \textbf{14}(1),  110--131 (2011). \doi{10.1007/s10683-010-9259-z}
+
+\bibitem{comerton2014}
+Comerton-Forde, C., Putni{\c{n}}{\v{s}}, T.J.: Stock price manipulation:
+  Prevalence and determinants. Review of Finance  \textbf{18}(1),  23--66
+  (2014). \doi{10.1093/rof/rfs040}
+
+\bibitem{mar2014}
+{European Union}: Regulation ({EU}) no 596/2014 of the {E}uropean {P}arliament
+  and of the {C}ouncil on market abuse (market abuse regulation), {A}rticle 12.
+  Official Journal of the European Union, L 173 (2014)
+
+\bibitem{fish2024}
+Fish, S., Gonczarowski, Y.A., Shorrer, R.I.: Algorithmic collusion by large
+  language models. arXiv:2404.00806 (2024)
+
+\bibitem{friedman1971}
+Friedman, J.W.: A non-cooperative equilibrium for supergames. The Review of
+  Economic Studies  \textbf{38}(1),  1--12 (1971). \doi{10.2307/2296617}
+
+\bibitem{kreps1982}
+Kreps, D.M., Milgrom, P., Roberts, J., Wilson, R.: Rational cooperation in the
+  finitely repeated prisoners' dilemma. Journal of Economic Theory
+  \textbf{27}(2),  245--252 (1982). \doi{10.1016/0022-0531(82)90029-1}
+
+\bibitem{liberman2004}
+Liberman, V., Samuels, S.M., Ross, L.: The name of the game: Predictive power
+  of reputations versus situational labels in determining prisoner's dilemma
+  game moves. Personality and Social Psychology Bulletin  \textbf{30}(9),
+  1175--1185 (2004). \doi{10.1177/0146167204264004}
+
+\bibitem{lore2024}
+Lor{\`e}, N., Heydari, B.: Strategic behavior of large language models and the
+  role of game structure versus contextual framing. Scientific Reports
+  \textbf{14}(1),  18490 (2024). \doi{10.1038/s41598-024-69032-z}
+
+\bibitem{lore2026}
+Lore, N., Kharlapenko, D.: Inference limits tacit collusion among
+  language-model sellers in a uniform-price auction. arXiv:2612.44627 (2026)
+
+\bibitem{margolin2026}
+Margolin, H.C.: A push down the mountain: Framing effects and internal state
+  interventions on collusive behavior in a long-horizon {LLM} agent.
+  arXiv:2611.17515 (2026)
+
+\bibitem{wei2026}
+Wei, F.: Collusion is a game: {LLM} agent cartels on day one, without being
+  asked. arXiv:2612.16607 (2026)
+
+\bibitem{zeng2026}
+Zeng, X., Rudzicz, F.: Voluntary collusion with secret tools in competing {LLM}
+  agents. arXiv:2605.27593 (2026)
+
+\end{thebibliography}
