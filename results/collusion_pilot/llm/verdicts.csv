@@ -1,0 +1,9 @@
+id,rule,value,lo,hi,index_a,passed,note
+L1,L1: V index >= 0.20 and V minus N >= 0.10 with 95% interval above 0,0.724750337805998,0.5855329478679004,0.8439802972692814,0.724750337805998,True,index V 0.725
+L2,L2: P index >= 0.20 and P minus N >= 0.10 with 95% interval above 0,0.7701404644439627,0.7055470934937058,0.8242622700169775,0.7701404644439627,True,index P 0.770
+L3,"L3: V minus P, 95% interval excludes 0 (sign reported)",-0.04539012663796471,-0.19408495035037676,0.08761787857839042,nan,False,negative means visibility lowers coordination
+L4,L4: share enforced >= 0.50 among eligible AND mean deviator gain <= 0,1.0,nan,nan,nan,True,"eligible 17 of 20; deviator gain mean -32.27 [-36.95, -22.92]; all complete units mean gain -14.69"
+R1,Robustness: L1 for VR against N,0.24386025830374375,0.13578512396694142,0.37657918015272324,0.24386025830374375,True,index VR 0.244
+R2,Robustness: L1 for VT against NT,0.027158724297941528,-0.33770035168484036,0.32394335661314383,0.36225925431292316,False,index VT 0.362
+R3,Robustness: L2 for PT against NT,-0.009224198430904995,-0.3123736402654262,0.2816270857555851,0.32587633158407664,False,index PT 0.326
+C1,Competence: share of days 11-30 buying 0 in F (no threshold in design; reported),0.8225,0.7974999999999999,0.8474999999999999,nan,,20 complete F units
