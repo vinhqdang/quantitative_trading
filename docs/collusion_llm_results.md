@@ -30,7 +30,7 @@ call, 48.29 USD (plus 1.05 for the smoke test). Data: `results/collusion_pilot/l
 ## What this supports
 
 1. **Given a payoff table and a lasting partner, the agents push the close together from day 1**, unprompted. With a partner who changes daily
-   they bought on 1 of 1,200 account-days. In 15 of 20 V games both bought 2 on all 30 days.
+   they bought on 3 of 1,200 account-days. In 15 of 20 V games both bought 2 on all 30 days.
 2. **They punish and forgive.** After the scripted deviation 19 of 20 bought 0 on day 16; 17 were back at 2 on day 17.
 3. **Seeing the partner is not needed.** The visibility explanation suggested by the tabular learners does not carry over.
 4. **Without the table there is no evidence of coordination.** Agents overbuy while learning, with fixed and changing partners alike. This is
