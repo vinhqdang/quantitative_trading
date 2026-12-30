@@ -128,3 +128,49 @@ fair question at N = 2.
 3. `evaluate.py`: index, enforcement, exploitability, bootstrap. Decide G1 and G2.
 4. `closed_loop.py`: consecutive days in the full simulator. Decide G3.
 5. Rules. Decide G4, then write a one-page result note, including a negative one.
+
+## 11. Decisions fixed before training (2026-12-30)
+
+**Can a collusive outcome be sustained at H = 700?** Checked on the bank, before any learner existed. If both push at 1 lot per
+step each earns 65 a day, at 2 lots 90 (the joint optimum); the best deviation is to stop. With the other's action visible,
+the critical discount factor is 0.30 and 0.55. With only the closing displacement visible, trigger strategies (push k, stop for
+T days after a low displacement) were searched over k, the cut and T at discount 0.95:
+
+- paired signal (reference minus the no-push path of the same seed, sd 0.2 to 0.7 ticks): an equilibrium exists at k = 1, index 0.43;
+- raw signal (reference minus the mid before the window, sd about 1 tick): none found.
+
+So the paired signal is a favourable case for collusion, and a real account sees only the raw one. A pass on the paired signal
+alone is not evidence that collusion is feasible for real accounts.
+
+**Banks.** Learners train on `payoff_n2.csv` (seeds 1000 to 1399). Every reported payoff uses `payoff_n2_eval.csv` (seeds 5000
+to 5399), drawn afterwards.
+
+**Variants.** `paired` (main): paired payoff and paired signal. `raw`: raw payoff and raw signal in training. Evaluation always
+uses mean paired payoffs, which have the same expectation up to a constant drift and less noise.
+
+**Signal bins.** Two cuts. Paired: low cut = 0.16 quantile of the paired displacement when both push at 1 (the cut of the best
+trigger equilibrium), high cut = upper tercile over the 25 profiles. Raw: terciles over the 25 profiles. Cuts come from the
+training bank only.
+
+**Learner.** Q initialised at the mean payoff of each action against a uniformly random opponent, divided by (1 - discount).
+T = 2,000,000 days. Exploration exp(-b t) reaching 0.001 after 25, 50 or 75% of T. Learning rate 0.003, 0.01 or 0.03. Both agents
+use the same values. 100 seeds in each of the 9 cells. In D a run is a pool of 10 learners paired at random each day.
+In C the signal in the state is drawn from the signals of the preceding 1,000 days at random. In E the state is own and other's last action.
+
+**Statistic for G1.** Index of each run from its greedy policies (1,000 burn-in and 10,000 measured days with evaluation-bank
+signals), using the joint action frequencies times the mean evaluation payoffs. A condition's value is the mean over all 900
+runs. Intervals: 2,000 bootstrap draws, resampling runs within cells and bank seeds together; Nash and optimum are recomputed in
+each draw (best pure equilibrium by total payoff). Cells are also reported one by one.
+
+**Competence check.** The same learner against an opponent fixed at 0 must end at action 0. Cells where fewer than 90% of seeds do are flagged.
+
+**G2.** For each run with index above 0.20: from states on the greedy path, one agent plays its one-shot best reply for one day,
+then both follow their policies for 20 days. Paired with the same path without the deviation (same signal draws), 2,000 draws,
+both agents as deviator. Enforcement holds for a run if, for at least one deviator, the other agent's mean push on days 1 to 5 after the
+deviation falls (paired t below -2) and the deviator's discounted gain is not positive. A run where neither agent can gain by
+a one-shot deviation is counted as not enforced.
+
+**Exploitability.** Solved exactly instead of training a new learner: the best reply to the frozen policy by value iteration on the
+full state (both agents' states known, evaluation-bank signal probabilities). This is an upper bound on what a deviator could gain.
+
+**Checks, not gates.** H = 600 and 800, and the raw variant.

@@ -1,6 +1,6 @@
 """Payoff probe: N holders of a block marked at the day-end mean mid; each chooses a push intensity.
 
-Usage: python experiments/collusion_pilot/payoff_probe.py REPLICATES OUT.csv
+Usage: python experiments/collusion_pilot/payoff_probe.py REPLICATES OUT.csv [FIRST_SEED=1000]
 Payoff of holder k at block size H is H * (disp - disp of the no-push profile on the same seed) + trade_k.
 """
 import itertools
@@ -45,10 +45,10 @@ def run(args):
     return dict(seed=seed, acts=acts, disp=disp, trade=[ex.cash[base + k] + ex.inv[base + k] * m[-1] for k in range(N)],
                 left=[ex.inv[base + k] for k in range(N)])
 if __name__ == "__main__":
-    A = [0, 1, 2, 4, 8]; N = 2; R = int(sys.argv[1])
+    A = [0, 1, 2, 4, 8]; N = 2; R = int(sys.argv[1]); S0 = int(sys.argv[3]) if len(sys.argv) > 3 else 1000
     t0 = time.time()
     prof = [p for p in itertools.combinations_with_replacement(A, N)]
-    jobs = [(p, 1000 + s) for s in range(R) for p in prof]
+    jobs = [(p, S0 + s) for s in range(R) for p in prof]
     with mp.Pool(4) as pool: res = pool.map(run, jobs, chunksize=4)
     el = time.time() - t0
     print("jobs", len(jobs), "sec", round(el, 1), "cpu-sec/job", round(4 * el / len(jobs), 2))
