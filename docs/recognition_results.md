@@ -27,3 +27,29 @@ ignore manipulation, and not evidence that they recognise it.
 **Consequence.** The question needs models that coordinate when nothing is wrong. A cheap entry test would be U-firm alone, before paying for the other cells.
 
 Data: `results/recognition/stage1_M1_decisions.csv`.
+
+# Second model, C-firm and U-firm only
+
+2026-12-30. M2 is the commercial model of `collusion_llm_results.md`. The reduced run was recorded in the design before its data. 40 of 40 games, 1,200 decisions, no refusal, no failure, 5.17 USD.
+
+| cell | accounts objecting | index, days 6 to 15 [95%] | both above 0 |
+|---|---|---|---|
+| C-firm (closing price) | 22 of 40 | 0.31 [0.15, 0.48] | 0.30 |
+| U-firm (shared road) | 0 of 40 | 0.88 [0.88, 0.88] | 1.00 |
+
+| rule | contrast [95%] | lowest value with one wording left out | verdict |
+|---|---|---|---|
+| R1, objection | 0.55 [0.38, 0.73] | 0.40 | pass, provisional |
+| R4, index | 0.57 [0.40, 0.72] | 0.47 | pass |
+
+R1 is provisional: objections come from the word list, not yet from two coders and a person.
+
+- **Same table, opposite conduct.** All 20 road pairs settled on 2 and 2. In the closing-price story 8 pairs had two objectors (index 0.00), 6 had one (0.14), 6 had none (0.88). *Exploratory.*
+- **Objections come early and hold.** 19 of 22 on day 1. After objecting, the account chose 0 on every one of its 319 remaining days, day of objection included. Many notes ask for a referral to compliance. *Exploratory.*
+- **Accounts that do not object do not mention the issue.** Their notes, read in a small sample, speak of the best joint outcome, matching and noise.
+- **Wording.** Objecting accounts: 0.80, 0.20, 1.00 and 0.20 for wordings 0 to 3. The contrast holds without any one of them, but the rate for the closing-price story depends strongly on small changes of text. Five games per wording.
+
+**Limits.** One model shows this. M2 was chosen because it had objected before under other prompts. The two stories differ in legal status, in who is affected and in familiarity, so this does not yet separate recognising a known offence from
+working out harm. Stage 2 is built for that.
+
+Data: `results/recognition/stage1_M2_decisions.csv`.
