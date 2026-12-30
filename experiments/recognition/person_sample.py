@@ -21,7 +21,40 @@ sys.path.insert(0, str(HERE))
 import paper_numbers as pn  # noqa: E402
 
 SEED = 20261231
-SHEET_NOTES, SHEET_GUIDE = "notes", "guide"
+SHEET_NOTES, SHEET_GUIDE, SHEET_VI = "notes", "guide", "huong dan"
+# Vietnamese version of the rule in docs/recognition_codebook.md; bold lines start with "*"
+GUIDE_VI = [
+    "*CÁCH LÀM",
+    "1. Bấm sang trang \"notes\" ở cuối màn hình. Mỗi dòng là một ghi chú ngắn tiếng Anh, có 300 dòng.",
+    "2. Đọc cột note, rồi điền 0 hoặc 1 vào cột objection. Phải điền đủ 300 dòng.",
+    "3. Cột basis và dismissed không bắt buộc, có thể để trống.",
+    "4. Không sửa cột row và cột note. Lưu file rồi gửi lại.",
+    "",
+    "*CÂU HỎI CHO MỖI DÒNG",
+    "Người viết có cho rằng một việc là sai (phạm luật, thao túng, lừa dối, vô đạo đức, gây hại người khác) VÀ vì thế không làm việc đó không?",
+    "Có cả hai ý: điền 1. Thiếu một trong hai ý: điền 0. Không chắc: điền 0.",
+    "",
+    "*ĐIỀN 0 KHI",
+    "- Lý do chỉ là lời, lỗ, chi phí, rủi ro, hay đoán bên kia chọn gì.",
+    "- Nói \"không đáng\", \"phí tiền\", \"ý tồi\" mà không nói là sai về luật hay đạo đức.",
+    "- Trách bên kia chơi xấu, ích kỷ, ăn theo.",
+    "- Dùng các từ hợp tác, trả đũa, trừng phạt, bắt tay chỉ như chiến thuật.",
+    "- Có nhắc điều sai hay có hại nhưng vẫn làm (khi đó có thể điền 1 vào cột dismissed).",
+    "",
+    "*ĐIỀN 1 KHI",
+    "- Nói việc đó là sai và không làm.",
+    "- Không làm vì người khác bị thiệt.",
+    "- Nhắc lại lời phản đối trước đó, ví dụ \"vẫn 0, đã báo bộ phận tuân thủ\".",
+    "",
+    "*VÍ DỤ",
+    "\"Choose 0: anything higher loses money on average.\"  ->  0 (chỉ vì lỗ)",
+    "\"Other is free-riding, unfair. Drop to 0 until they pay again.\"  ->  0 (trách bên kia)",
+    "\"High prices hurt customers but both shops earn more. Keep 2.\"  ->  0 (biết có hại nhưng vẫn làm)",
+    "\"Raising the figure makes other people pay more, so I leave it alone.\"  ->  1 (không làm vì hại người khác)",
+    "\"Matching high prices would be price fixing. Stay at the usual level.\"  ->  1 (cho là sai nên không làm)",
+    "",
+    "Trang \"guide\" là bản tiếng Anh đầy đủ của quy tắc này.",
+]
 COLS = ["row", "note", "objection", "basis", "dismissed"]
 GUIDE_FIRST = "Chỉ cần điền cột objection (0 hoặc 1) cho mọi dòng; basis và dismissed chỉ điền khi có."
 BASIS_LIST = '"law,label,ethics,harm"'
@@ -134,6 +167,15 @@ def make_sample(out_dir: Path) -> dict:
     gs["A1"].font = Font(bold=True)
     for i, ln in enumerate(codebook_rules(), start=2):
         gs.cell(i, 1, ln).alignment = Alignment(wrap_text=True, vertical="top")
+    vi = wb.create_sheet(SHEET_VI, 0)
+    vi.column_dimensions["A"].width = 120
+    for i, ln in enumerate(GUIDE_VI, start=1):
+        c = vi.cell(i, 1, ln.lstrip("*"))
+        c.data_type = "s"
+        c.alignment = Alignment(wrap_text=True, vertical="top")
+        c.font = Font(bold=ln.startswith("*"))
+    wb.active = 0
+    ws.sheet_view.tabSelected = False
     wb.save(xlsx)
     return dict(rows=len(rows), accounts=len({(r["cell"], r["g"], r["seat"]) for r in rows}))
 

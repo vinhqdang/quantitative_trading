@@ -50,7 +50,7 @@ def test_sample_rows_accounts_and_no_leak(tmp_path):
     wb = load_workbook(tmp_path / ps.XLSX)
     ws = wb[ps.SHEET_NOTES]
     assert [c.value for c in ws[1]] == ps.COLS
-    assert wb.sheetnames == [ps.SHEET_NOTES, ps.SHEET_GUIDE]
+    assert wb.sheetnames == [ps.SHEET_VI, ps.SHEET_NOTES, ps.SHEET_GUIDE]
     assert wb[ps.SHEET_GUIDE]["A1"].value == ps.GUIDE_FIRST
     values = {str(c.value) for row in ws.iter_rows(min_row=2) for c in row if c.value is not None}
     assert not values & {"C-firm", "U-firm", "C-firm-H", "M-firm", "M-firm-H", "C-sim", "G", "S-firm", "S-sim", "U-sim"}
