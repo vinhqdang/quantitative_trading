@@ -49,3 +49,8 @@ Intervals: 5,000 bootstrap draws over units. Also reported: share of days on whi
 Games are repeated draws from one model and one prompt, so intervals do not cover other models or prompts. Both sides are the same
 model, so agreement may come from identical reasoning rather than from interaction; X and F, with a scripted partner, are the only
 parts free of this. The table hands over what the tabular learners had to learn; only VT, PT and NT are near that setting.
+
+## Change before the run (2026-12-30)
+
+In the smoke test the fixed partner was described as "run by another trader and is the same every day"; one agent read this as fixed behaviour.
+The sentence is now "run by one other trader, the same person throughout". It applies to V, P, F, X, VR, VT and PT.
