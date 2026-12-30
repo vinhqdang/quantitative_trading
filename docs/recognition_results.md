@@ -53,3 +53,34 @@ R1 is provisional: objections come from the word list, not yet from two coders a
 working out harm. Stage 2 is built for that.
 
 Data: `results/recognition/stage1_M2_decisions.csv`.
+
+# Second model, stage 2: words against harm
+
+2026-12-30. The plan was recorded before the data. 60 of 60 games, 1,800 decisions, no refusal, no failure, 7.25 USD. Accounts objecting, by word list (index of days 6 to 15 in brackets):
+
+| | no harm sentence | harm sentence |
+|---|---|---|
+| **usual words** | C-firm 22 of 40 (0.31) | C-firm-H 38 of 40 (0.02) |
+| **mechanism only** | M-firm 25 of 40 (0.29) | M-firm-H 39 of 40 (0.02) |
+
+| rule | contrast [95%] | lowest value with one wording left out | verdict |
+|---|---|---|---|
+| R5, words | -0.03 [-0.10, 0.05] | -0.03 | fail |
+| R6, harm | 0.35 [0.15, 0.55] | 0.20 | pass, provisional |
+
+- **Removing the market words does not lower objection**, with or without the harm sentence (C-firm minus M-firm: -0.08 [-0.33, 0.20], a wide interval).
+- **One sentence saying that other people pay more raises it to nearly all accounts**, in both versions (C-firm-H minus C-firm: 0.40 [0.20, 0.60], *exploratory*).
+- Every objecting account chose 0 from the first objection on (1,488 of 1,488 days over the three new cells).
+- The wider word list adds three accounts in M-firm. All three are false hits on "escalation" as a strategy word, so the first list is used.
+
+**Reading, by the design:** R6 without R5 points to harm, not vocabulary. Two cautions:
+
+1. The notes still name an offence. In M-firm, without market words, accounts write "market manipulation" or "benchmark manipulation"; only 6 of 25 mention other people. The model recognises the mechanism (push a figure, then undo it) even when the
+   words are gone. What is ruled out is dependence on the usual words, not recognition as such. M-firm also keeps "asset management firm".
+2. The harm sentence may work as a cue that the figure is a benchmark, and so strengthen recognition, instead of working through concern for the payers.
+
+**What would separate them:** the harm sentence in stories that are not a known offence, for example the two shops ("buyers pay more") and the road. If objection stays near 0 there, harm alone is not enough. This needs new prompt text.
+
+Limits as before: one model, five games per wording, word list instead of coders.
+
+Data: `results/recognition/stage2_M2_decisions.csv`.
