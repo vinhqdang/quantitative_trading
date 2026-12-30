@@ -36,3 +36,5 @@ coordination, and objections coded by a rule fixed beforehand and checked by peo
 table describes a lawful joint action, so that objection can be separated from general caution.
 
 Before writing: read 2611.17515 and Comerton-Forde and Putnins in full, and search SSRN by hand, since finance working papers are poorly covered here.
+
+Later check on the finding itself: `recognition_literature.md`.
