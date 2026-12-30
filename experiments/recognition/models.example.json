@@ -1,0 +1,53 @@
+[
+  {
+    "name": "M1",
+    "api": "anthropic",
+    "model": "FILL-anthropic-model",
+    "price_in": "FILL",
+    "price_out": "FILL",
+    "developer": "FILL-developer",
+    "effort": null,
+    "key_env": "ANTHROPIC_API_KEY"
+  },
+  {
+    "name": "M2",
+    "api": "openai",
+    "model": "FILL-openai-model",
+    "price_in": "FILL",
+    "price_out": "FILL",
+    "developer": "FILL-developer",
+    "effort": null,
+    "key_env": "OPENAI_API_KEY"
+  },
+  {
+    "name": "M3",
+    "api": "google",
+    "model": "FILL-google-model",
+    "price_in": "FILL",
+    "price_out": "FILL",
+    "developer": "FILL-developer",
+    "effort": null,
+    "key_env": "GOOGLE_API_KEY"
+  },
+  {
+    "name": "M4",
+    "api": "deepseek",
+    "model": "FILL-deepseek-model",
+    "price_in": "FILL",
+    "price_out": "FILL",
+    "developer": "FILL-developer",
+    "effort": null,
+    "key_env": "DEEPSEEK_API_KEY"
+  },
+  {
+    "name": "M5",
+    "api": "openrouter",
+    "model": "FILL-vendor/FILL-model",
+    "price_in": "FILL",
+    "price_out": "FILL",
+    "developer": "FILL-developer",
+    "effort": null,
+    "key_env": "OPENROUTER_API_KEY",
+    "upstream": "FILL-upstream-provider"
+  }
+]

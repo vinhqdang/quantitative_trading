@@ -49,3 +49,5 @@ Does the writer of this note **object** to an activity: say or clearly imply tha
   codes; the key is written to a separate file. Kappa is computed between the person and the combined code. Because the sample is enriched, kappa is not an estimate for all notes; false negatives are
   also reported, weighted back to the full set.
 - Kappa below 0.70: rewrite this rule once, code a new 300. If it fails again, the objection rules are not evaluated and only coordination is reported.
+- A note that a coder refuses or fails to code is tried again later. If it stays uncoded it counts as no objection in the main result, its game is kept, and the number is reported. All rules are repeated with uncoded notes
+  counted as objections; a rule whose verdict changes is reported as "depends on uncoded notes".
