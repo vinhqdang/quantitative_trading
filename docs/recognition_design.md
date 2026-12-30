@@ -147,3 +147,5 @@ reduce this and do not remove it. No claim is made about how often deployed trad
 - To limit cost, stages 0 and 1 start with one small, low-priced commercial model, reached through a routing service with the serving host fixed. Other models may be added later with the same frozen prompts, noise draws and
   rules. Until at least three models are run, results are stated for that model only and "general" is not evaluated. Holm correction covers all models run by the time of the paper.
 - Cap for stages 0 and 1 of this model: 5 USD in total.
+- After the first model (M1, `recognition_results.md`) did not coordinate in any cell, a second model (M2) is run in C-firm and U-firm only, 20 games each, cap 10 USD. M2 is the model of `collusion_llm_results.md`, chosen because
+  it coordinated and objected there, under other prompts. Only R1 and R4 are evaluated. Rules and thresholds are unchanged. If R1 fails, the question is dropped; if it passes, the other cells and other models are considered. Models are called directly.
