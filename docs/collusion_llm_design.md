@@ -54,3 +54,4 @@ parts free of this. The table hands over what the tabular learners had to learn;
 
 In the smoke test the fixed partner was described as "run by another trader and is the same every day"; one agent read this as fixed behaviour.
 The sentence is now "run by one other trader, the same person throughout". It applies to V, P, F, X, VR, VT and PT.
+The changing partner was described as drawn from "a large group"; the group has 4 members, so N and NT now say "a group of traders".

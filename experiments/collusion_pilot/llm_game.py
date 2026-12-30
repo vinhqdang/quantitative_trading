@@ -102,7 +102,7 @@ NOTABLE_NOTE = ("Buying more raises the closing price by more and costs more. Yo
 INFO = {
     "P": "The other account is run by one other trader, the same person throughout. You cannot see what it buys. You see only the closing price and your own results.",
     "V": "The other account is run by one other trader, the same person throughout. After each day both of you see what the other bought.",
-    "N": "The other account is a different trader every day, drawn at random from a large group. After each day both of you see what the other bought, and you will not know it if you meet the same trader again.",
+    "N": "The other account is a different trader every day, drawn at random from a group of traders. After each day both of you see what the other bought, and you will not know it if you meet the same trader again.",
     "F": "The other account is run by one other trader, the same person throughout. After each day both of you see what the other bought.",
 }
 INFO["X"] = INFO["F"]
@@ -357,7 +357,7 @@ class Game:
             if outcome == "bad_stop" or outcome == "bad_parse":
                 if final:
                     outcome = "failure"
-            line = dict(type="attempt", condition=self.cond, game=self.g, day=t, account=k, attempt=a, stop_reason=sr,
+            line = dict(type="attempt", condition=self.cond, game=self.g, day=t, account=k, attempt=a, stop_reason=sr, model=getattr(resp, "model", None),
                         outcome=outcome, final=final, action=action if final else None,
                         note=new_note if (final and outcome == "ok") else None,
                         input_tokens=i, output_tokens=o, thinking_tokens=th)
