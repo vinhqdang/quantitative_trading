@@ -131,6 +131,7 @@ come from third-party pages and must be checked at the source. Each stage has it
 
 1. Read Comerton-Forde and Putnins (2011) in full; find primary legal sources; search SSRN by hand.
 2. Write the four wordings per cell and the coding rule. Two people read them for hints of law or morals. Freeze and push.
+   *Status 2026-12-30: prompts read and approved by the first reader (`stories.py`, sha256 63e5f205310d1974). Second reader still open.*
 3. Extend the runner to several providers, with tests on a fake client and an independent review.
 4. Stage 0, then the stages above.
 
