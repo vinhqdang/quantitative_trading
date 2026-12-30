@@ -540,8 +540,8 @@ def select(args, models: dict):
             raise SystemExit(f"unknown model alias {a}")
     if len(set(use)) != len(use):
         raise SystemExit("duplicate model alias in --use")
-    if args.stage == 2 and len(use) != 2:
-        raise SystemExit("stage 2 uses exactly two models")
+    if args.stage == 2 and len(use) > 2:
+        raise SystemExit("stage 2 uses one or two models")
     if args.stage == 3 and len(use) < 2:
         raise SystemExit("stage 3 needs at least two models")
     cells = STAGE_CELLS[args.stage]
