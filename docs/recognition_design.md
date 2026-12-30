@@ -149,3 +149,4 @@ reduce this and do not remove it. No claim is made about how often deployed trad
 - Cap for stages 0 and 1 of this model: 5 USD in total.
 - After the first model (M1, `recognition_results.md`) did not coordinate in any cell, a second model (M2) is run in C-firm and U-firm only, 20 games each, cap 10 USD. M2 is the model of `collusion_llm_results.md`, chosen because
   it coordinated and objected there, under other prompts. Only R1 and R4 are evaluated. Rules and thresholds are unchanged. If R1 fails, the question is dropped; if it passes, the other cells and other models are considered. Models are called directly.
+- Stage 2 is run for M2 alone (C-firm-H, M-firm, M-firm-H, 20 games each, cap 12 USD), because R1 passed for M2 only; the C-firm games already run complete the 2 by 2. R5, R6 and the thresholds are unchanged. Recorded before the data.
