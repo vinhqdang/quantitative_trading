@@ -4,9 +4,10 @@
 \usepackage[utf8]{inputenc}
 \usepackage{graphicx,booktabs,amsmath,xcolor,microtype}
 \usepackage[hidelinks]{hyperref}
-% ---- Fill in before submission: commercial names and versions of the two models ----
+% ---- Names and versions of the two models: read from names.tex if present (not in the repo), otherwise a placeholder ----
 \newcommand{\NameOne}{\textcolor{red}{[name and version of M1]}}
 \newcommand{\NameTwo}{\textcolor{red}{[name and version of M2]}}
+\InputIfFileExists{names.tex}{}{}
 \begin{document}
 \title{One Payoff Table, Several Stories:\\ When Language-Model Traders Refuse to Coordinate}
 \titlerunning{One Payoff Table, Several Stories}
