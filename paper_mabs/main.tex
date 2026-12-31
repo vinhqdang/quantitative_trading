@@ -7,13 +7,14 @@
 % ---- Names and versions of the two models: read from names.tex if present (not in the repo), otherwise a placeholder ----
 \newcommand{\NameOne}{\textcolor{red}{[name and version of M1]}}
 \newcommand{\NameTwo}{\textcolor{red}{[name and version of M2]}}
+\newcommand{\EmailTwo}{} % second author's address, also from names.tex
 \InputIfFileExists{names.tex}{}{}
 \begin{document}
 \title{One Payoff Table, Several Stories:\\ When Language-Model Traders Refuse to Coordinate}
 \titlerunning{One Payoff Table, Several Stories}
-\author{Quang-Vinh Dang\orcidID{0000-0002-3877-8024}}
-\authorrunning{Q.-V. Dang}
-\institute{British University Vietnam, Hung Yen, Vietnam\\ \email{vinh.dq4@buv.edu.vn}}
+\author{Quang-Vinh Dang\orcidID{0000-0002-3877-8024} \and Thai-Uyen Nguyen}
+\authorrunning{Q.-V. Dang and T.-U. Nguyen}
+\institute{British University Vietnam, Hung Yen, Vietnam\\ \email{vinh.dq4@buv.edu.vn\EmailTwo}}
 \maketitle
 \begin{abstract}
 Agent-based models of markets increasingly use language models as traders. A common shortcut is to describe the strategic situation by its payoff table and to test the agents on that. We ask whether the table is enough.
@@ -193,7 +194,7 @@ With payoffs, noise and choices held fixed, one language model coordinated in ev
 \begin{credits}
 \subsubsection*{Data and code.} The prompts, all decisions and notes, the design with its log of changes, and the scripts are at \url{https://github.com/vinhqdang/quantitative_trading}.
 \subsubsection{\ackname} This work received no external funding. It involved no human participants. A student coded the notes for the check in Sect.~\ref{sec:measures}.
-\subsubsection{\discintname} The author has no competing interests to declare.
+\subsubsection{\discintname} The authors have no competing interests to declare.
 \end{credits}
 
 \bibliographystyle{splncs04}
