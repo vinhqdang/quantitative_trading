@@ -112,3 +112,14 @@ def test_numbers_in_the_text(res):
     assert f["M-firm"] == dict(n=25, offence=25, others=0) and f["C-firm"]["others"] == 0
     assert f["C-firm-H"]["others"] + f["M-firm-H"]["others"] == 74
     assert [round(v, 1) for v in res["independence"]["expected_trading"].values()] == [12.7, 10.6, 56.7]
+
+
+def test_hand_codes_in_the_text():
+    """The person's codes of 2026-12-31: 285 of 300 notes agree, the word list missed none, and the contrasts keep their verdicts."""
+    d = pd.read_csv(ROOT / "results" / "recognition" / "person" / "notes_coded.csv")
+    assert len(d) == 300
+    assert pd.crosstab(d.person, d.word_list).to_numpy().tolist() == [[176, 15], [0, 109]]
+    assert round(ps.cohen_kappa(d.person.to_numpy(), d.word_list.to_numpy()), 3) == 0.895
+    c = ps.hand_contrasts(d.to_dict("records"))
+    assert [round(c[k]["point"], 3) for k in ("C-firm - U-firm", "C-firm-H - M-firm-H", "M-firm-H - M-firm", "C-firm-H - C-firm")] == [0.5, 0.025, 0.35, 0.375]
+    assert c["C-firm - U-firm"]["lo"] > 0 and c["M-firm-H - M-firm"]["lo"] > 0

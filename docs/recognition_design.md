@@ -160,3 +160,7 @@ reduce this and do not remove it. No claim is made about how often deployed trad
   estimate for all notes.
 - R1 and R6 stay provisional until the coding is done. The rule for kappa below 0.70 in `recognition_codebook.md` still applies.
 - The text of Article 12 of Regulation (EU) No 596/2014 was read at legislation.gov.uk (as adopted). Its paragraph 2(b) covers trading at the close that misleads investors who act on the prices displayed.
+
+**Result (2026-12-31).** One person coded all 300 notes. Agreement with the word list 285 of 300, kappa 0.90 (threshold 0.70 met). All 15 disagreements are notes the list marks and the person does not; no note goes the other way.
+The first pass was kept as it was: no note was discussed or recoded. With the hand codes, an account objects if one of its coded notes does (a lower bound, since later notes of these accounts were not coded): R1 0.50 [0.33, 0.68] pass,
+R5 0.03 [-0.13, 0.18] fail, R6 0.35 [0.15, 0.55] pass, C-firm-H minus C-firm 0.38 [0.18, 0.58]. R1 and R6 are therefore no longer provisional. Data: `results/recognition/person/notes_coded.csv`.

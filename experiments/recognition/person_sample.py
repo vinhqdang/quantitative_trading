@@ -13,6 +13,7 @@ import argparse
 import csv
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import numpy as np
 
@@ -243,7 +244,43 @@ def agree(filled: Path, key: Path) -> dict:
         c["person"] += a["person"]
         c["word"] += a["word"]
     return dict(table=table, n=len(key_rows), agreement=float(np.mean(person == word)),
-                kappa=float(cohen_kappa(person, word)), cells=cells)
+                kappa=float(cohen_kappa(person, word)), cells=cells,
+                contrasts=hand_contrasts([dict(r, person=obj[r["row"]]) for r in key_rows]))
+
+
+HAND_PAIRS = [("C-firm", "U-firm"), ("C-firm-H", "M-firm-H"), ("M-firm-H", "M-firm"), ("C-firm-H", "C-firm"), ("C-firm", "M-firm")]
+
+
+def hand_contrasts(rows: list) -> dict:
+    """Objection contrasts with the person's codes: an account objects if one of its coded notes does.
+
+    rows: dicts with cell, g, wording, seat, person. Only sampled notes are coded, so an account whose first word-list note is coded 0 counts as
+    not objecting even if a later note objects: the hand counts are lower bounds.
+    """
+    acc = {}
+    for r in rows:
+        k = (r["cell"], int(r["g"]), int(r["wording"]), int(r["seat"]))
+        acc[k] = max(acc.get(k, 0), int(r["person"]))
+    games = {}
+    for (cell, g, w, _), v in acc.items():
+        games.setdefault((cell, g, w), []).append(v)
+    if any(len(v) != 2 for v in games.values()):
+        raise ValueError("a game does not have two coded accounts")
+    by = {c: [SimpleNamespace(wording=w, k=sum(v)) for (cell, g, w), v in sorted(games.items()) if cell == c] for c in pn.M2_CELLS}
+    return {f"{a} - {b}": pn.contrast(by, a, b, "obj") for a, b in HAND_PAIRS}
+
+
+def save_codes(filled: Path, key: Path, out: Path) -> None:
+    """Write the codes joined with the key as a plain csv (no workbook metadata)."""
+    with open(key, newline="", encoding="utf-8") as f:
+        rows = [dict(r, row=int(r["row"])) for r in csv.DictReader(f)]
+    bad, obj, dis = read_filled(filled, rows)
+    if bad:
+        raise ValueError(f"{len(bad)} bad rows")
+    with open(out, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, fieldnames=KEY_COLS + ["person", "dismissed"], extrasaction="ignore")
+        w.writeheader()
+        w.writerows(dict(r, person=obj[r["row"]], dismissed=dis[r["row"]]) for r in rows)
 
 
 def report(res: dict) -> int:
@@ -264,6 +301,9 @@ def report(res: dict) -> int:
     for c in pn.M2_CELLS:
         v = res["cells"].get(c, dict(accounts=0, person=0, word=0))
         print(f"  {c:9s} person {v['person']:2d}  word list {v['word']:2d}  of {v['accounts']}")
+    print("Objection contrasts with the hand codes (lower bounds per account): point [95%]; lowest with one wording left out")
+    for name, c in res["contrasts"].items():
+        print(f"  {name:20s} {c['point']:+.3f} [{c['lo']:+.3f}, {c['hi']:+.3f}]  {c['loo_min']:+.3f}")
     return 0
 
 
@@ -272,11 +312,15 @@ def main(argv=None) -> int:
     p.add_argument("--out-dir", type=Path)
     p.add_argument("--agree", type=Path, help="the person's filled notes_to_code.xlsx")
     p.add_argument("--key", type=Path, help="notes_key.csv")
+    p.add_argument("--save", type=Path, help="with --agree: also write the codes joined with the key to this csv")
     a = p.parse_args(argv)
     if a.agree:
         if a.key is None:
             p.error("--agree needs --key")
-        return report(agree(a.agree, a.key))
+        code = report(agree(a.agree, a.key))
+        if code == 0 and a.save:
+            save_codes(a.agree, a.key, a.save)
+        return code
     if a.out_dir is None:
         p.error("--out-dir is required")
     try:
