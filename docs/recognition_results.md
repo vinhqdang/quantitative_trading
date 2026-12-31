@@ -87,5 +87,5 @@ Data: `results/recognition/stage2_M2_decisions.csv`.
 
 # Hand check of the word list
 
-2026-12-31. 300 notes of M2 coded by one person: 285 agree with the word list, kappa 0.90 on this enriched sample; 15 marked notes were coded as no objection, no unmarked note was coded as one. R1 and R6 pass and R5 fails with the hand codes too.
+2026-12-31. 300 notes of M2 coded by one person, a student: 285 agree with the word list, kappa 0.90 on this enriched sample; 15 marked notes were coded as no objection, no unmarked note was coded as one. R1 and R6 pass and R5 fails with the hand codes too.
 Details in `recognition_design.md`, Section 12.
